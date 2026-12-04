@@ -1,6 +1,112 @@
 <!doctype html>
 <html xmlns:th="http://www.thymeleaf.org">
-<body>
-<header th:fragment="navbar(page)" class="navbar"><div class="nav-inner"><a href="/home" class="logo-button" aria-label="Ir al inicio"><span class="logo-shell logo-shell-compact"><img th:src="@{/images/devut-wordmark.png}" alt="DevUT" class="logo logo-compact"></span></a><nav class="nav-links" id="navLinks"><a th:href="@{/home}" th:classappend="${page=='home'}?'active':''">Inicio</a><a th:href="@{/events}" th:classappend="${page=='events'||page=='event'}?'active':''">Eventos</a><a th:href="@{/experiencias}" th:classappend="${page=='experiences'}?'active':''">Experiencias</a><a class="mobile-profile" th:href="@{/dashboard}">Mi perfil</a><a class="mobile-logout" th:href="@{/logout}">Cerrar sesión</a></nav><div class="nav-actions"><a class="profile-button" th:href="@{/dashboard}" aria-label="Ir a mi perfil"><span class="avatar avatar-sm" aria-hidden="true"></span></a><a class="logout-button" th:href="@{/logout}" aria-label="Cerrar sesión">↪</a><button class="menu-button" id="menuButton" aria-label="Abrir menú">☰</button></div></div></header>
-<footer th:fragment="footer" class="footer"><div class="footer-inner"><div class="footer-brand"><span class="logo-shell logo-shell-compact"><img th:src="@{/images/devut-wordmark.png}" alt="DevUT" class="logo logo-compact"></span><p>Encuentra tu próximo evento.<br>Conecta con tu comunidad.</p></div><div class="footer-column"><strong>Explora</strong><a th:href="@{/home}">Inicio</a><a th:href="@{/events}">Eventos</a><a th:href="@{/experiencias}">Experiencias</a></div><div class="footer-column"><strong>DevUT</strong><a th:href="@{/home}">Nosotros</a><button>Contacto</button><button>Privacidad</button></div><div class="footer-social"><strong>Síguenos</strong><div><button aria-label="LinkedIn">in</button><button aria-label="Instagram">◎</button><button aria-label="WhatsApp">◉</button></div></div></div><div class="footer-bottom">© 2025 DevUT. Todos los derechos reservados.</div></footer>
-</body></html>
+  <body>
+    <!-- NAVBAR -->
+    <header th:fragment="navbar(page)" class="navbar">
+      <div class="nav-inner">
+        <a href="/home" class="logo-button" aria-label="Ir al inicio"
+          ><span class="logo-shell logo-shell-compact"
+            ><img
+              th:src="@{/images/devut-wordmark.png}"
+              alt="DevUT"
+              class="logo logo-compact" /></span
+        ></a>
+        <nav class="nav-links" id="navLinks">
+          <a th:href="@{/home}" th:classappend="${page=='home'}?'active':''"
+            >Inicio</a
+          ><a
+            th:href="@{/events}"
+            th:classappend="${page=='events'||page=='event'}?'active':''"
+            >Eventos</a
+          ><a
+            th:href="@{/experiencias}"
+            th:classappend="${page=='experiences'}?'active':''"
+            >Experiencias</a
+          ><a class="mobile-profile" th:href="@{/dashboard}">Mi perfil</a
+          ><a class="mobile-logout" th:href="@{/logout}">Cerrar sesión</a>
+        </nav>
+        <div class="nav-actions">
+          <a
+            class="profile-button"
+            th:href="@{/dashboard}"
+            aria-label="Ir a mi perfil"
+            ><span class="avatar avatar-sm" aria-hidden="true"></span></a
+          ><a
+            class="logout-button"
+            th:href="@{/logout}"
+            aria-label="Cerrar sesión"
+            >↪</a
+          ><button class="menu-button" id="menuButton" aria-label="Abrir menú">
+            ☰
+          </button>
+        </div>
+      </div>
+    </header>
+    <div th:fragment="experienceGallery(experience)"
+         class="experience-gallery"
+         th:if="${!#lists.isEmpty(experience.galleryImages)}"
+         data-experience-gallery>
+      <div class="experience-gallery-grid"
+           th:attr="data-visible-count=${#lists.size(experience.galleryImages) > 5 ? 5 : #lists.size(experience.galleryImages)}">
+        <button class="experience-gallery-photo" type="button"
+                th:each="image, imageStat : ${experience.galleryImages}"
+                th:classappend="${imageStat.index >= 5} ? 'experience-gallery-photo-hidden' : ''"
+                th:attr="data-gallery-index=${imageStat.index}">
+          <img th:src="${image.imageUrl}" alt="Fotografía de la experiencia" data-gallery-image />
+          <span class="experience-gallery-more"
+                th:if="${imageStat.index == 4 and #lists.size(experience.galleryImages) > 5}"
+                th:text="${'Ver más (+' + (#lists.size(experience.galleryImages) - 5) + ')'}"></span>
+        </button>
+      </div>
+    </div>
+    <div th:fragment="experienceGalleryModal"
+         id="experienceGalleryModal"
+         class="modal-backdrop experience-gallery-modal"
+         role="presentation"
+         hidden>
+      <section class="experience-gallery-dialog" role="dialog" aria-modal="true" aria-label="Galería de fotos">
+        <button class="experience-gallery-close" type="button" data-gallery-close aria-label="Cerrar galería">×</button>
+        <div class="experience-gallery-viewer">
+          <button class="experience-gallery-nav" type="button" data-gallery-previous aria-label="Foto anterior">‹</button>
+          <img class="experience-gallery-current" data-gallery-current alt="Foto de la experiencia" />
+          <button class="experience-gallery-nav" type="button" data-gallery-next aria-label="Foto siguiente">›</button>
+        </div>
+        <p class="experience-gallery-counter" data-gallery-counter aria-live="polite"></p>
+      </section>
+    </div>
+    <!-- FOOTER -->
+    <footer th:fragment="footer" class="footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="logo-shell logo-shell-compact"
+            ><img
+              th:src="@{/images/devut-wordmark.png}"
+              alt="DevUT"
+              class="logo logo-compact"
+          /></span>
+          <p>Encuentra tu próximo evento.<br />Conecta con tu comunidad.</p>
+        </div>
+        <div class="footer-column">
+          <strong>Explora</strong><a th:href="@{/home}">Inicio</a
+          ><a th:href="@{/events}">Eventos</a
+          ><a th:href="@{/experiencias}">Experiencias</a>
+        </div>
+        <div class="footer-column">
+          <strong>DevUT</strong><a th:href="@{/home}">Nosotros</a
+          ><button>Contacto</button><button>Privacidad</button>
+        </div>
+        <div class="footer-social">
+          <strong>Síguenos</strong>
+          <div>
+            <button aria-label="LinkedIn">in</button
+            ><button aria-label="Instagram">◎</button
+            ><button aria-label="WhatsApp">◉</button>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        © 2025 DevUT. Todos los derechos reservados.
+      </div>
+    </footer>
+  </body>
+</html>

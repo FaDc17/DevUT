@@ -3,15 +3,19 @@ package com.devut.service;
 import com.devut.dto.LoginResult;
 import com.devut.model.User;
 import com.devut.repository.UserRepository;
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.InitializingBean;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
-public class AuthService {
+public class AuthService implements InitializingBean {
     private final Map<String, RegisteredUser> registeredUsers = new ConcurrentHashMap<>();
     private final UserRepository users;
+    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public AuthService() {
         this.users = null;
@@ -20,6 +24,24 @@ public class AuthService {
     @Autowired
     public AuthService(UserRepository users) {
         this.users = users;
+    }
+
+    @Override
+    public void afterPropertiesSet() {
+        if (users == null) {
+            return;
+        }
+
+        ArrayList<User> legacyUsers = new ArrayList<>();
+        for (User user : users.findAll()) {
+            if (user.getPassword() != null && !isBcryptHash(user.getPassword())) {
+                user.setPassword(passwordEncoder.encode(user.getPassword()));
+                legacyUsers.add(user);
+            }
+        }
+        if (!legacyUsers.isEmpty()) {
+            users.saveAll(legacyUsers);
+        }
     }
 
     public LoginResult authenticate(String username, String password) {
@@ -39,7 +61,7 @@ public class AuthService {
         }
 
         RegisteredUser user = findUser(normalizedUsername);
-        if (user != null && user.password().equals(password)) {
+        if (user != null && passwordEncoder.matches(password, user.password())) {
             return new LoginResult(true, false, user.name(), null);
         }
         return new LoginResult(false, false, null, "Usuario o contraseña incorrectos.");
@@ -52,8 +74,12 @@ public class AuthService {
         if (email == null || email.isBlank()) {
             return new LoginResult(false, false, null, "Ingresa tu correo electrónico.");
         }
-        if (password == null || password.length() < 8) {
-            return new LoginResult(false, false, null, "La contraseña debe tener mínimo 8 caracteres.");
+        if (password == null || password.length() < 8
+                || !password.matches(".*[A-Z].*")
+                || !password.matches(".*\\d.*")
+                || !password.matches(".*[^A-Za-z0-9].*")) {
+            return new LoginResult(false, false, null,
+                    "La contraseña debe tener mínimo 8 caracteres, una mayúscula, un número y un símbolo.");
         }
         if (!password.equals(repeatedPassword)) {
             return new LoginResult(false, false, null, "Las contraseñas no coinciden.");
@@ -65,14 +91,15 @@ public class AuthService {
         if (users != null && users.findByEmail(normalizedEmail).isPresent()) {
             return new LoginResult(false, false, null, "Ya existe una cuenta con este correo.");
         }
+        String encodedPassword = passwordEncoder.encode(password);
         if (users == null) {
-            registeredUsers.put(normalizedEmail, new RegisteredUser(cleanFirstName, cleanLastName, normalizedEmail, password));
+            registeredUsers.put(normalizedEmail, new RegisteredUser(cleanFirstName, cleanLastName, normalizedEmail, encodedPassword));
         } else {
             User user = new User();
             user.setFirstName(cleanFirstName);
             user.setLastName(cleanLastName);
             user.setEmail(normalizedEmail);
-            user.setPassword(password);
+            user.setPassword(encodedPassword);
             users.save(user);
         }
         return new LoginResult(true, false, cleanFirstName + " " + cleanLastName, null);
@@ -81,6 +108,11 @@ public class AuthService {
     public UserProfile getProfile(String email) {
         RegisteredUser user = findUser(email == null ? "" : email.trim().toLowerCase());
         return user == null ? null : new UserProfile(user.firstName(), user.lastName(), user.email());
+    }
+
+    public User findUserEntity(String email) {
+        if (users == null || email == null) return null;
+        return users.findByEmail(email.trim().toLowerCase()).orElse(null);
     }
 
     public boolean updateProfile(String currentEmail, String firstName, String lastName, String email) {
@@ -115,6 +147,10 @@ public class AuthService {
     }
 
     public record UserProfile(String firstName, String lastName, String email) {}
+
+    private boolean isBcryptHash(String value) {
+        return value.matches("\\$2[aby]\\$\\d{2}\\$[./A-Za-z0-9]{53}");
+    }
 
     private record RegisteredUser(String firstName, String lastName, String email, String password) {
         String name() { return firstName + " " + lastName; }
