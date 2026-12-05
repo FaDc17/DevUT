@@ -1,6 +1,17 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const csrfToken = () => {
+    const cookie = document.cookie.split('; ').find(value => value.startsWith('XSRF-TOKEN='));
+    return cookie ? decodeURIComponent(cookie.substring('XSRF-TOKEN='.length)) : '';
+  };
+
   const jsonRequest = async (url, options = {}) => {
-    const response = await fetch(url, options);
+    const method = (options.method || 'GET').toUpperCase();
+    const headers = new Headers(options.headers || {});
+    if (!['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes(method)) {
+      const token = csrfToken();
+      if (token) headers.set('X-XSRF-TOKEN', token);
+    }
+    const response = await fetch(url, { ...options, headers });
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
       console.error('Error de API', response.status, body);
@@ -401,10 +412,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const error = document.getElementById('profileEditError');
     submitButton.disabled = true;
     try {
+      const headers = new Headers({ 'X-Requested-With': 'XMLHttpRequest' });
+      const token = csrfToken();
+      if (token) headers.set('X-XSRF-TOKEN', token);
       const response = await fetch(profileEditForm.action, {
         method: 'POST',
         body: new URLSearchParams(new FormData(profileEditForm)),
-        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        headers
       });
       if (response.redirected && response.url) return location.assign(response.url);
       throw new Error('El servidor no confirmó el cambio.');

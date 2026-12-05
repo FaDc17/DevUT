@@ -6,6 +6,7 @@ import com.devut.model.EventComment;
 import com.devut.model.Experience;
 import com.devut.model.ExperienceImage;
 import com.devut.model.User;
+import com.devut.model.UserRole;
 import com.devut.repository.EventCommentRepository;
 import com.devut.service.AuthService;
 import com.devut.service.EventRegistrationService;
@@ -21,6 +22,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -55,8 +59,18 @@ public class PageController {
     }
 
     private User currentUser(HttpSession session) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken)) {
+            return authService.findUserEntity(authentication.getName());
+        }
         Object email = session.getAttribute("userEmail");
         return email == null ? null : authService.findUserEntity(email.toString());
+    }
+
+    private boolean isAdmin(HttpSession session) {
+        User user = currentUser(session);
+        return user != null && user.getRole() == UserRole.ADMIN;
     }
 
     private ResponseEntity<Map<String, String>> unauthorized() {
@@ -169,10 +183,12 @@ public class PageController {
                                 @RequestParam String email,
                                 HttpSession session,
                                 RedirectAttributes redirectAttributes) {
-        String currentEmail = (String) session.getAttribute("userEmail");
-        if (authService.updateProfile(currentEmail, firstName, lastName, email)) {
-            session.setAttribute("userEmail", email.trim().toLowerCase());
-            session.setAttribute("displayName", firstName.trim() + " " + lastName.trim());
+        User user = currentUser(session);
+        if (user != null && authService.updateProfile(user.getEmail(), firstName, lastName, email)) {
+            if (session.getAttribute("userEmail") != null) {
+                session.setAttribute("userEmail", email.trim().toLowerCase());
+                session.setAttribute("displayName", firstName.trim() + " " + lastName.trim());
+            }
             redirectAttributes.addAttribute("profileUpdated", "true");
         } else {
             redirectAttributes.addAttribute("profileError", "true");
@@ -291,14 +307,14 @@ public class PageController {
 
     @GetMapping("/admin")
     public String admin(Model model, HttpSession session) {
-        if (!Boolean.TRUE.equals(session.getAttribute("isAdmin"))) return "redirect:/login";
+        if (!isAdmin(session)) return "redirect:/login";
         addEvents(model);
         return "admin";
     }
 
     @PostMapping("/admin/events")
     public String addEvent(HttpSession session) {
-        if (!Boolean.TRUE.equals(session.getAttribute("isAdmin"))) return "redirect:/login";
+        if (!isAdmin(session)) return "redirect:/login";
         return "redirect:/admin?tab=list";
     }
 }

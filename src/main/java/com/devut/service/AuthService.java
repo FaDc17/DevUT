@@ -10,21 +10,28 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
 public class AuthService implements InitializingBean {
     private final Map<String, RegisteredUser> registeredUsers = new ConcurrentHashMap<>();
     private final UserRepository users;
-    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    private final PasswordEncoder passwordEncoder;
 
     public AuthService() {
         this.users = null;
+        this.passwordEncoder = new BCryptPasswordEncoder();
     }
 
     @Autowired
-    public AuthService(UserRepository users) {
+    public AuthService(UserRepository users, PasswordEncoder passwordEncoder) {
         this.users = users;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    public AuthService(UserRepository users) {
+        this(users, new BCryptPasswordEncoder());
     }
 
     @Override
