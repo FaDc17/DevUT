@@ -68,7 +68,11 @@ public class AuthService implements InitializingBean {
         return new LoginResult(false, false, null, "Usuario o contraseña incorrectos.");
     }
 
-    public LoginResult register(String firstName, String lastName, String email, String password, String repeatedPassword) {
+    public LoginResult validateRegistration(String firstName, String lastName, String email, String password, String repeatedPassword) {
+        if (firstName != null && firstName.length() > 255 || lastName != null && lastName.length() > 255
+                || password != null && password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            return new LoginResult(false, false, null, "El nombre o la contraseña supera el tamaño permitido.");
+        }
         if (firstName == null || firstName.isBlank() || lastName == null || lastName.isBlank()) {
             return new LoginResult(false, false, null, "Ingresa tu nombre y apellido.");
         }
@@ -92,7 +96,12 @@ public class AuthService implements InitializingBean {
         if (users != null && users.findByEmail(normalizedEmail).isPresent()) {
             return new LoginResult(false, false, null, "Ya existe una cuenta con este correo.");
         }
-        String encodedPassword = passwordEncoder.encode(password);
+        return new LoginResult(true, false, cleanFirstName + " " + cleanLastName, null);
+    }
+
+    // Only called after a successful email challenge, within the verification transaction.
+    void createVerifiedAccount(String cleanFirstName, String cleanLastName, String normalizedEmail, String encodedPassword) {
+        if (findUser(normalizedEmail) != null) throw new IllegalArgumentException("Ya existe una cuenta con este correo.");
         if (users == null) {
             registeredUsers.put(normalizedEmail, new RegisteredUser(
                     cleanFirstName, cleanLastName, normalizedEmail, encodedPassword, UserRole.USER));
@@ -105,7 +114,6 @@ public class AuthService implements InitializingBean {
             user.setRole(UserRole.USER);
             users.save(user);
         }
-        return new LoginResult(true, false, cleanFirstName + " " + cleanLastName, null);
     }
 
     public UserProfile getProfile(String email) {
@@ -125,6 +133,8 @@ public class AuthService implements InitializingBean {
         }
         String normalizedCurrentEmail = currentEmail.trim().toLowerCase();
         String normalizedEmail = email.trim().toLowerCase();
+        // Changing an email requires its own verification flow. Keep the verified address here.
+        if (!normalizedCurrentEmail.equals(normalizedEmail)) return false;
         if (users == null) {
             RegisteredUser current = registeredUsers.remove(normalizedCurrentEmail);
             if (current == null) return false;
