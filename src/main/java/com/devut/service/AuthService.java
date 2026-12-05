@@ -2,6 +2,7 @@ package com.devut.service;
 
 import com.devut.dto.LoginResult;
 import com.devut.model.User;
+import com.devut.model.UserRole;
 import com.devut.repository.UserRepository;
 import java.util.ArrayList;
 import java.util.Map;
@@ -53,16 +54,9 @@ public class AuthService implements InitializingBean {
         }
 
         String normalizedUsername = username.trim().toLowerCase();
-        if ("admin".equals(normalizedUsername) || "admin@devut.test".equals(normalizedUsername)) {
-            if ("123456".equals(password)) {
-                return new LoginResult(true, true, "Admin", null);
-            }
-            return new LoginResult(false, false, null, "Usuario o contraseña incorrectos.");
-        }
-
         RegisteredUser user = findUser(normalizedUsername);
         if (user != null && passwordEncoder.matches(password, user.password())) {
-            return new LoginResult(true, false, user.name(), null);
+            return new LoginResult(true, user.role() == UserRole.ADMIN, user.name(), null);
         }
         return new LoginResult(false, false, null, "Usuario o contraseña incorrectos.");
     }
@@ -93,13 +87,15 @@ public class AuthService implements InitializingBean {
         }
         String encodedPassword = passwordEncoder.encode(password);
         if (users == null) {
-            registeredUsers.put(normalizedEmail, new RegisteredUser(cleanFirstName, cleanLastName, normalizedEmail, encodedPassword));
+            registeredUsers.put(normalizedEmail, new RegisteredUser(
+                    cleanFirstName, cleanLastName, normalizedEmail, encodedPassword, UserRole.USER));
         } else {
             User user = new User();
             user.setFirstName(cleanFirstName);
             user.setLastName(cleanLastName);
             user.setEmail(normalizedEmail);
             user.setPassword(encodedPassword);
+            user.setRole(UserRole.USER);
             users.save(user);
         }
         return new LoginResult(true, false, cleanFirstName + " " + cleanLastName, null);
@@ -125,7 +121,8 @@ public class AuthService implements InitializingBean {
         if (users == null) {
             RegisteredUser current = registeredUsers.remove(normalizedCurrentEmail);
             if (current == null) return false;
-            registeredUsers.put(normalizedEmail, new RegisteredUser(firstName.trim(), lastName.trim(), normalizedEmail, current.password()));
+            registeredUsers.put(normalizedEmail, new RegisteredUser(
+                    firstName.trim(), lastName.trim(), normalizedEmail, current.password(), current.role()));
             return true;
         }
         User current = users.findByEmail(normalizedCurrentEmail).orElse(null);
@@ -143,7 +140,8 @@ public class AuthService implements InitializingBean {
             return registeredUsers.get(email);
         }
         return users.findByEmail(email).map(user -> new RegisteredUser(
-                user.getFirstName(), user.getLastName(), user.getEmail(), user.getPassword())).orElse(null);
+                user.getFirstName(), user.getLastName(), user.getEmail(), user.getPassword(),
+                user.getRole())).orElse(null);
     }
 
     public record UserProfile(String firstName, String lastName, String email) {}
@@ -152,7 +150,7 @@ public class AuthService implements InitializingBean {
         return value.matches("\\$2[aby]\\$\\d{2}\\$[./A-Za-z0-9]{53}");
     }
 
-    private record RegisteredUser(String firstName, String lastName, String email, String password) {
+    private record RegisteredUser(String firstName, String lastName, String email, String password, UserRole role) {
         String name() { return firstName + " " + lastName; }
     }
 }

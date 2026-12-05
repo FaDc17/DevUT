@@ -2,6 +2,7 @@ package com.devut;
 
 import com.devut.dto.LoginResult;
 import com.devut.model.User;
+import com.devut.model.UserRole;
 import com.devut.repository.UserRepository;
 import com.devut.service.AuthService;
 import java.util.List;
@@ -17,13 +18,29 @@ class AuthServiceTests {
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     @Test
-    void validatesDemoCredentials() {
-        LoginResult valid = service.authenticate("admin", "123456");
-        LoginResult invalid = service.authenticate("admin", "incorrecta");
-        assertTrue(valid.successful());
-        assertTrue(valid.admin());
-        assertFalse(invalid.successful());
-        assertEquals("Usuario o contraseña incorrectos.", invalid.error());
+    void doesNotAcceptHardcodedDemoCredentials() {
+        LoginResult result = service.authenticate("admin", "123456");
+        assertFalse(result.successful());
+        assertEquals("Usuario o contraseña incorrectos.", result.error());
+    }
+
+    @Test
+    void authenticatesAdminFromPersistedAccount() {
+        UserRepository repository = mock(UserRepository.class);
+        User admin = new User();
+        admin.setFirstName("Admin");
+        admin.setLastName("Dc");
+        admin.setEmail("devut.oficial@gmail.com");
+        admin.setPassword(passwordEncoder.encode("AdminSecure123!"));
+        admin.setRole(UserRole.ADMIN);
+        when(repository.findByEmail(admin.getEmail())).thenReturn(Optional.of(admin));
+
+        LoginResult result = new AuthService(repository).authenticate(
+                admin.getEmail(), "AdminSecure123!");
+
+        assertTrue(result.successful());
+        assertTrue(result.admin());
+        assertEquals("Admin Dc", result.displayName());
     }
 
     @Test

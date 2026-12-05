@@ -1,0 +1,15 @@
+ALTER TABLE users
+    ADD COLUMN role VARCHAR(16);
+
+UPDATE users
+SET role = CASE WHEN is_admin THEN 'ADMIN' ELSE 'USER' END;
+
+ALTER TABLE users
+    ALTER COLUMN role SET DEFAULT 'USER',
+    ALTER COLUMN role SET NOT NULL;
+
+ALTER TABLE users
+    ADD CONSTRAINT users_role_check CHECK (role IN ('USER', 'ADMIN'));
+
+ALTER TABLE users
+    DROP COLUMN is_admin;
