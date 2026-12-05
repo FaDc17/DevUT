@@ -84,12 +84,6 @@ public class PageController {
         return "auth";
     }
 
-    @GetMapping("/register")
-    public String register(@RequestParam(required = false) String error, Model model) {
-        model.addAttribute("error", error);
-        return "register";
-    }
-
     @PostMapping("/login")
     public String login(@RequestParam(required = false) String username,
                         @RequestParam(required = false) String password,
@@ -103,21 +97,6 @@ public class PageController {
         session.setAttribute("isAdmin", result.admin());
         session.setAttribute("userEmail", username == null ? null : username.trim().toLowerCase());
         return result.admin() ? "redirect:/admin" : "redirect:/home";
-    }
-
-    @PostMapping("/register")
-    public String register(@RequestParam(required = false) String firstName,
-                           @RequestParam(required = false) String lastName,
-                           @RequestParam(required = false) String username,
-                           @RequestParam(required = false) String password,
-                           @RequestParam(required = false) String repeatedPassword,
-                           HttpSession session) {
-        LoginResult result = authService.register(firstName, lastName, username, password, repeatedPassword);
-        if (!result.successful()) {
-            return "redirect:/register?error=" + URLEncoder.encode(result.error(), StandardCharsets.UTF_8);
-        }
-        session.invalidate();
-        return "redirect:/login";
     }
 
     @GetMapping("/home")

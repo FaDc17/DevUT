@@ -64,10 +64,13 @@ public class SecurityConfig {
                         .csrfTokenRequestHandler(new MaterializingCsrfTokenRequestHandler())
                         .ignoringRequestMatchers(
                                 new AntPathRequestMatcher("/api/auth/login", "POST"),
+                                new AntPathRequestMatcher("/register", "POST"),
+                                new AntPathRequestMatcher("/verify-email", "POST"),
+                                new AntPathRequestMatcher("/verify-email/resend", "POST"),
                                 bearerTokenRequest))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(
-                                "/", "/login", "/register", "/home", "/events",
+                                "/", "/login", "/register", "/verify-email", "/verify-email/resend", "/home", "/events",
                                 "/event/**", "/experiencias", "/api/auth/login",
                                 "/css/**", "/js/**", "/images/**", "/uploads/**",
                                 "/favicon.ico")

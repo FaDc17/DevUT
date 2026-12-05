@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEVUT · Confirma tu correo</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><main class="auth-page">
+<div class="auth-decoration auth-decoration-one"></div><div class="auth-decoration auth-decoration-two"></div>
+<div class="auth-card">
+  <div class="auth-logo"><span class="logo-shell"><img th:src="@{/images/devut-wordmark.png}" alt="DEVUT" class="logo"></span></div>
+  <div class="auth-heading"><span>CONFIRMA TU CORREO</span><h1>Revisa tu bandeja</h1>
+    <p>Enviamos un código de 6 dígitos a <strong th:text="${email}"></strong>.</p>
+    <p>Vence en 10 minutos. Si no lo ves, revisa la carpeta de spam.</p></div>
+  <p th:if="${error}" th:text="${error}" class="form-error" role="alert"></p>
+  <p th:if="${success}" th:text="${success}" role="status"></p>
+  <form th:action="@{/verify-email}" method="post" class="auth-form">
+    <input type="hidden" name="csrf" th:value="${csrf}">
+    <label>Código de verificación<input name="code" type="text" inputmode="numeric" autocomplete="one-time-code"
+      pattern="[0-9]{6}" minlength="6" maxlength="6" placeholder="000000" required autofocus></label>
+    <button class="btn btn-primary btn-wide" type="submit">Confirmar y crear mi cuenta</button>
+  </form>
+  <form th:action="@{/verify-email/resend}" method="post" class="auth-form">
+    <input type="hidden" name="csrf" th:value="${csrf}">
+    <p>Puedes pedir otro código después de un minuto.</p><button class="btn btn-wide" type="submit">Reenviar código</button>
+  </form>
+  <p class="auth-switch"><a th:href="@{/register}">Corregir mi correo o volver al registro</a></p>
+</div></main></body></html>

@@ -51,27 +51,23 @@ class AuthServiceTests {
 
     @Test
     void registersAndReturnsDisplayName() {
-        LoginResult result = service.register("María", "López", "maria@example.com", "Clave123!", "Clave123!");
+        LoginResult result = service.validateRegistration("María", "López", "maria@example.com", "Clave123!", "Clave123!");
         assertTrue(result.successful());
         assertEquals("María López", result.displayName());
-        assertTrue(service.authenticate("maria@example.com", "Clave123!").successful());
+        assertFalse(service.authenticate("maria@example.com", "Clave123!").successful());
     }
 
     @Test
-    void storesRegisteredPasswordsAsBcryptHashes() {
+    void validationDoesNotCreateAnAccount() {
         UserRepository repository = mock(UserRepository.class);
         when(repository.findByEmail("maria@example.com")).thenReturn(Optional.empty(), Optional.empty());
         AuthService persistedService = new AuthService(repository);
 
-        LoginResult result = persistedService.register(
+        LoginResult result = persistedService.validateRegistration(
                 "María", "López", "maria@example.com", "Clave123!", "Clave123!");
 
         assertTrue(result.successful());
-        ArgumentCaptor<User> savedUser = ArgumentCaptor.forClass(User.class);
-        verify(repository).save(savedUser.capture());
-        String storedPassword = savedUser.getValue().getPassword();
-        assertNotEquals("Clave123!", storedPassword);
-        assertTrue(passwordEncoder.matches("Clave123!", storedPassword));
+        verify(repository, never()).save(any(User.class));
     }
 
     @Test

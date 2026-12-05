@@ -32,6 +32,7 @@
 
         <!-- FORMULARIO: INICIO DE SESION -->
         <form th:action="@{/login}" method="post" class="auth-form">
+          <p th:if="${success}" th:text="${success}" role="status"></p>
           <div
             th:if="${error}"
             class="form-error"
