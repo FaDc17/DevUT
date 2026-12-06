@@ -1,402 +1,613 @@
-# DEVUT — Cómo funciona el proyecto (palabras simples + cosas visuales) · **ACTUALIZADO**
+# DEVUT — Cómo funciona el proyecto (estado actual)
 
-> **Directorio de eventos DEVUT** · `com.devut` · **Spring Boot 3.4.1** · **Java 21** · **Maven**
-> Releí **todo el código actual** (`src/main`, `src/test`, `pom.xml`, `application.properties`, `README`, `db/migration`, plantillas, `app.js`, `app.css`, `fragments`, `Security`, `.env`, `.gitignore`) y **consulté la base de datos real de Neon** con `psql` **solo lectura** (`default_transaction_read_only=on`). **No escribí nada.** **No incluye contraseñas, claves, hosts, PII, hashes ni secretos.**
-> **⚠️ Estado de build (verificado): `mvn clean compile` FALLA** por `com.devut.Security.SecurityConfig` (detalle §3/§16). `mvn compile` sin `clean` puede pasar con **clases viejas en `target/`**. 
-> **También hay versión visual HTML** `COMO_FUNCIONA_DEVUT.html`. Fecha: 4 dic 2026.
-
----
-
-## 📑 Índice
-1. [En una frase](#1-en-una-frase)
-2. [¿Qué hace la app?](#2-qué-hace-la-aplicación)
-3. [Tecnologías + build + SecurityConfig](#3-tecnologías-y-build-según-pomxml)
-4. [Arquitectura](#4-arquitectura-cómo-se-conecta-todo)
-5. [Base de datos + Flyway + conexión Neon](#5-cómo-se-conecta-a-la-base-de-datos-flyway-neon)
-6. [Modelo + ER + `experience_images` + `users.role`](#6-modelo-de-datos-tablas--diagrama-er)
-7. [Eventos](#7-eventos-de-dónde-salen)
-8. [Autenticación + admin + sesión](#8-autenticación-sesión-y-admin)
-9. [Pantallas](#9-pantallas-endpoints-html)
-10. [Mini-API JSON + flujos + galería](#10-mini-api-json-el-backend-para-el-javascript)
-11. [Experiencias + multi-imagen + Cloudinary/disco](#11-experiencias-e-imágenes)
-12. [Frontend + galería](#12-frontend-html--css--javascript)
-13. [Cómo ejecutar](#13-cómo-ejecutar)
-14. [Pruebas](#14-pruebas-automáticas)
-15. [✅/⚠️/🚧](#15-resumen-visual)
-16. [Discrepancias honestas + 🚧 build roto](#16-discrepancias-honestas-y-cosas-incompletas)
-17. [Base de datos real verificada (Neon, solo lectura)](#17-base-de-datos-real-verificada-neon-solo-lectura)
-18. [Glosario](#18-glosario-simple)
+> **Directorio de eventos DEVUT** · paquete `com.devut` · **Spring Boot 3.4.1** · **Java 21** · **Maven** · **Thymeleaf + JPA/Hibernate**
+> Documento actualizado el **5 de diciembre de 2026** tras releer el código actual (`src/main`, `src/test`, `pom.xml`, `application.properties`, migraciones V2–V6, plantillas y `app.js`) y consultar **Neon PostgreSQL en solo lectura**.
+> **No contiene secretos, contraseñas, hosts, datos personales ni hashes.** Las cifras de rendimiento son de una máquina local y no representan producción.
 
 ---
 
 ## 1. En una frase
 
-**DEVUT = app web Spring Boot 3 + Thymeleaf + Spring Data JPA/Hibernate (Java 21, Tomcat :8080), un `@Controller`, servicios, repositorios, 6 entidades, base relacional (Neon/PostgreSQL aquí; H2/PostgreSQL/SQL Server soportados), migraciones Flyway, sesión propia `HttpSession`, contraseñas BCrypt, admin por `users.role=ADMIN`, mini-API JSON, eventos + comentarios + eventos guardados + experiencias con hasta 10 fotos, imágenes Cloudinary o disco.** **Pero `com.devut.Security.SecurityConfig` está roto y `mvn clean compile` no compila.**
+**DEVUT es una aplicación web Spring Boot 3 con Thymeleaf y JPA/Hibernate** para publicar eventos, guardarlos, comentarlos y compartir experiencias con hasta 10 imágenes. Usa **sesión + JWT (HS256)**, **Spring Security con CSRF**, **registro con código de verificación por email**, **Cloudinary o disco local** para medios y **Flyway** sobre PostgreSQL/Neon. En local puede arrancar con H2.
+
+**Estado verificado:** `mvn clean compile` **compila** con JDK 21 y el `pom` actual (`java.version=21`). `mvn test` ejecuta **28 tests y los 28 pasan**. La base Neon real tiene **6 migraciones aplicadas**, incluida **V6** (columnas en español).
+
+También se hizo un **smoke test local con H2** (jar fuera del proyecto, sin Neon): login JWT, creación de 12 experiencias, paginación **10 + 2**, formulario de login con `_csrf` y acceso a `/admin` con sesión. La API `GET /api/experiences` devolvió **401 sin autenticación** (ver limitaciones).
 
 ---
 
-## 2. ¿Qué hace la aplicación?
+## 2. Qué hace la aplicación
 
 ### Roles
-| Rol | Puede |
+
+| Rol | Qué puede hacer |
 |---|---|
-| **Visitante** | Ver inicio/eventos/detalle/feed/dashboard vacío; registrarse; login. Publicar/comentar/guardar requiere login. |
-| **Usuario `USER`** | + perfil; guardar/quitar eventos; comentar/borrar propios; publicar experiencias **con hasta 10 fotos**; borrar lo propio; panel. |
-| **Admin `ADMIN`** | + `/admin`. **Admin = `users.role=ADMIN`** (no hardcoded `admin/123456`). Creado/actualizado por **`AdminAccountInitializer`**. No persiste eventos. |
+| **Visitante** | Ver páginas públicas, eventos, detalle, experiencias y registrarse. |
+| **USER** | Iniciar sesión, editar nombre/apellido, guardar/quitar eventos, comentar y borrar sus comentarios, publicar y borrar sus experiencias, ver `/dashboard`. |
+| **ADMIN** | Todo lo anterior y entrar a `/admin` (protegido con `ROLE_ADMIN`). La gestión de eventos del admin es hoy **solo visual**: `POST /admin/events` no guarda nada. |
 
-### Funciones reales
-🏠 Inicio + 3 eventos · 🔎 eventos + buscar + categoría JS · 📄 detalle · 💬 comentarios CRUD propios · ⭐ guardar eventos · ✍️ experiencias **multi-imagen (≤10, ≤5MB cada una)** + galería + buscar + borrar propio · 👤 perfil · 🔐 registro/login/logout **BCrypt** · **users.role** · 🖼️ **Cloudinary o disco** · 🌱 4 eventos semilla · 🛠️ `/admin` protegido por `isAdmin` (**no persiste eventos**).
+El rol vive en `users.rol` (`USER`/`ADMIN`). No hay administrador hardcodeado: la cuenta se crea o actualiza con `AdminAccountInitializer` a partir de variables `ADMIN_*`.
 
-### No funciona (honesto)
-WhatsApp · comunidad · Google/LinkedIn · olvidé contraseña · footer · **admin agregar/editar/eliminar evento** · mapa · organizador · ENTRADA GRATUITA · contadores home · "evento guardado" admin · `POST /admin/events` no-op. **Build roto `SecurityConfig`.**
+### Recorridos reales
 
----
-
-## 3. Tecnologías y build (según `pom.xml`)
-
-### Backend
-| Tech | Ver | Para qué |
-|---|---|---|
-| Java | **21** | — |
-| Spring Boot | **3.4.1** | `@SpringBootApplication`, Tomcat :8080. |
-| Maven | — | `pom.xml`. |
-| Spring MVC `starter-web` | — | `@Controller`, mappings, `MultipartFile`. |
-| Thymeleaf `starter-thymeleaf` | — | cache **off**. |
-| Spring Data JPA + Hibernate `starter-data-jpa` | — | ORM; `@EntityGraph`; `@OneToMany`; `@Transactional`. |
-| Jakarta Persistence | — | — |
-| **Flyway** `org.flywaydb:flyway-core` + `flyway-database-postgresql` | — | **migraciones** `db/migration/V*`. |
-| **Spring Security Crypto** `spring-security-crypto` | **6.4.2** | **Solo BCrypt. NO `spring-boot-starter-security`, NO `spring-security-web`, NO `spring-security-config`.** |
-| **`@Bean BCryptPasswordEncoder`** | — | `com.devut.Security.SecurityConfig`. `AuthService` usa **su propio `new`**; `AdminAccountInitializer` inyecta el bean. |
-| spring-dotenv `me.paulschwarz:spring-dotenv` | **4.0.0** | `.env`. |
-| Cloudinary `cloudinary-http44` | **1.39.0** | imágenes. |
-| H2 `h2` runtime | — | memoria default. |
-| PostgreSQL JDBC `postgresql` runtime | — | **Neon/PostgreSQL**. |
-| mssql-jdbc runtime | — | SQL Server. |
-| spring-boot-starter-test | — | JUnit5/Mockito. |
-
-### NO usa
-Spring Security completo · **CSRF** · Actuator · WebFlux · Redis · colas · WebSockets · GraphQL · SPA · microservicios · devtools. **Flyway SÍ.** (Flyway aplicado en DB; app depende de flyway.)
-
-### 🚧 `com.devut.Security.SecurityConfig` (roto) + `SeguridadFiltro`
-Paquete `com.devut.Security`. `SeguridadFiltro` **clase vacía**.
-```java
-@Configuration
-public class SecurityConfig {
-    @Bean public BCryptPasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
-    @Bean public SeguridadFiltro seguridadFiltro(HttpSecurity http) throws Exception {
-        http .authorizateRequests(auth -> auth )   // <-- typo + ';' + return + sin HttpSecurity + sin spring-security-*
-    }
-}
-```
-- **`HttpSecurity` no importado** y **no hay `spring-security-*`** en classpath (solo `spring-security-crypto`). 
-- **`authorizateRequests`** no es un método real (typo). 
-- **Falta `;`** y **falta `return`** de `SeguridadFiltro`. 
-- **`mvn clean compile` → COMPILATION ERROR `SecurityConfig.java:[21,14] ';' expected`, BUILD FAILURE.** 
-- **`mvn compile` sin clean** puede pasar por **clases compiladas viejas en `target/`** (no confiable). 
-- **Spring Security web filter chain NO está activo.** La seguridad real es **sesión propia**. `SecurityConfig` solo intentaría exponer `BCryptPasswordEncoder` (`passwordEncoder`) + un `SeguridadFiltro`. 
-
-### Frontend
-HTML5 + CSS3 + **JS vanilla**; sin npm; `app.css`, `app.js`, `fragments`; `@{/...}`; `lang=es`; no-cache; `?v=`. Galería (`fragments::experienceGallery`, `experienceGalleryModal`).
+1. **Público:** `/` y `/login` → `/home` → `/events` → `/event/{id}` → `/experiencias`.
+2. **Registro:** `/register` → se guarda una solicitud pendiente → llega un código de 6 dígitos → `/verify-email` → se crea el `User` → `/login`.
+3. **Sesión:** `POST /login` guarda `userEmail`, `displayName` e `isAdmin` en `HttpSession`. La autorización real sale de la base de datos, no del flag de sesión.
+4. **API JWT:** `POST /api/auth/login` devuelve un token Bearer. El filtro lo valida y comprueba que `uid` y `rol` sigan coincidiendo con la base.
+5. **Experiencias:** `/experiencias` muestra las **10 más recientes**; el botón “Cargar más experiencias” pide páginas de 10 a `GET /api/experiences`. Publicar admite texto + hasta 10 imágenes.
+6. **Eventos guardados:** `POST/DELETE /api/events/{id}/registration` guarda o quita un evento en `user_events`.
+7. **Comentarios:** `POST/DELETE /api/events/{id}/comments` crea y borra comentarios propios.
 
 ---
 
-## 4. Arquitectura: cómo se conecta todo
+## 3. Tecnologías y build
 
-```
-Navegador (HTML + app.js + app.css)
-   │ HTTP :8080 (formularios + fetch JSON + cookie JSESSIONID)
-   ▼
-Tomcat embebido → DispatcherServlet (Spring MVC)
-   ▼
-controller.PageController  (único @Controller; revisa HttpSession)
-   ▼
-service.* (AuthService, EventService, EventRegistrationService, ExperienceService, MediaStorageService, AdminAccountInitializer)
-   ▼
-repository.* (JpaRepository + @EntityGraph)
-   ▼
-Hibernate/JPA → JDBC → driver (H2 | PostgreSQL/Neon | SQL Server)
-   ▼
-Base de datos  +  disco uploads/experiences  +  Cloudinary
-   + Flyway (migraciones + flyway_schema_history)
+| Tecnología | Versión / uso |
+|---|---|
+| Java | **21** (`pom.xml`: `java.version=21`). |
+| Spring Boot | **3.4.1** (Tomcat embebido, puerto 8080 por defecto). |
+| Maven | Build y empaquetado. |
+| `spring-boot-starter-web` | MVC, REST, Tomcat. |
+| `spring-boot-starter-thymeleaf` | Vistas HTML; caché desactivada en desarrollo. |
+| `spring-boot-starter-data-jpa` | Hibernate, repositorios, `@EntityGraph`, `@Transactional`. |
+| `spring-boot-starter-security` | `SecurityFilterChain`, CSRF, roles. |
+| `spring-security-crypto` | `BCryptPasswordEncoder`. |
+| `spring-security-oauth2-jose` | JWT HS256 con Nimbus. |
+| `spring-boot-starter-mail` | Envío del código de verificación. |
+| `spring-boot-starter-validation` | `@Valid`, `@Email`, `@NotBlank`. |
+| Flyway | `flyway-core` + `flyway-database-postgresql`; migraciones **V2–V6**. |
+| `spring-dotenv` | Carga `.env` en desarrollo. |
+| Cloudinary | `cloudinary-http44` 1.39.0. |
+| H2 / PostgreSQL / SQL Server | H2 por defecto; PostgreSQL/Neon vía `DB_URL`; driver SQL Server incluido. |
+| `spring-boot-starter-test` | JUnit 5, Mockito, MockMvc. |
+
+### Build actual (verificado)
+
+```powershell
+mvn clean compile   # OK con Maven sobre JDK 21
+mvn test            # 28 tests, 0 fallos
 ```
 
-**Paquetes `com.devut`:** `DevutApplication`, `config.MediaStorageConfig`, `controller.PageController`, `dto.LoginResult`, `dto.EventForm`(no usado), `model.{User,UserRole,Event,EventComment,Experience,ExperienceImage,UserEvent}`, `repository.*` (5, no `ExperienceImageRepository`), `service.*`, `Security.SecurityConfig`(roto), `Security.SeguridadFiltro`(vacío). `@Transactional`. DI constructor. `@PostConstruct`. `CommandLineRunner`. 
+- El `pom` ya declara **Java 21**; el fallo anterior `release version 25 not supported` quedó resuelto.
+- Ya **no** existe el `POST /register` duplicado ni la llamada a `authService.register(...)`: el registro está solo en `RegistrationController`.
+- El jar se compiló y ejecutó con **JDK 21** en este entorno.
 
 ---
 
-## 5. Cómo se conecta a la base de datos (Flyway + Neon)
+## 4. Seguridad: Spring Security + JWT + CSRF
 
-### `application.properties` actual
+### `SecurityConfig`
+
+- `BCryptPasswordEncoder` como `PasswordEncoder`.
+- `AuthenticationManager` desde `AuthenticationConfiguration`.
+- `SeguridadFiltro` registrado en la cadena y desactivado como filtro de contenedor para no ejecutarse dos veces.
+- `SecurityFilterChain` con CSRF, autorización, manejadores de 401/403, `formLogin` y `httpBasic` desactivados.
+
+### CSRF
+
+- Repositorio: `CookieCsrfTokenRepository.withHttpOnlyFalse()` (cookie `XSRF-TOKEN`).
+- Se **ignora** CSRF en:
+  - `POST /api/auth/login`
+  - `POST /register`
+  - `POST /verify-email`
+  - `POST /verify-email/resend`
+  - cualquier petición con cabecera `Authorization: Bearer ...`
+- El resto de `POST`/`DELETE` sí requiere token: `/login`, `/profile`, `/api/experiences`, `/api/events/**`, `/admin/events`.
+- En el frontend, `app.js` lee la cookie `XSRF-TOKEN` y envía `X-XSRF-TOKEN` en métodos no seguros. Los formularios Thymeleaf con `th:action` reciben el campo `_csrf` que añade Spring Security.
+- `RegistrationController` usa además su **propio token de sesión** (`registrationCsrf`) validado con `MessageDigest.isEqual`.
+
+### Autorización
+
+| Ruta | Regla |
+|---|---|
+| `/`, `/login`, `/register`, `/verify-email`, `/verify-email/resend`, `/home`, `/events`, `/event/**`, `/experiencias`, `/api/auth/login`, estáticos | `permitAll` |
+| `/admin`, `/admin/**` | `hasRole("ADMIN")` |
+| `/dashboard`, `/profile`, `/api/**` | `authenticated` |
+| Cualquier otra | `permitAll` |
+
+- Sin autenticación: en `/api/**` devuelve **401 JSON**; fuera de `/api/**` redirige a `/login`.
+- Sin permiso: en `/api/**` devuelve **403 JSON**; fuera de `/api/**` devuelve 403.
+- `session.isAdmin` **no** concede `ROLE_ADMIN`. Un usuario normal con ese flag falsificado sigue sin poder entrar a `/admin` (hay test).
+
+### `SeguridadFiltro`
+
+- Si llega `Authorization: Bearer <token>`: valida el JWT, carga el usuario por `subject` (email), comprueba que `uid` y `rol` coincidan con la base y autentica.
+- Si el token es inválido, limpia el `SecurityContext`.
+- Si **no** hay cabecera Bearer, autentica desde la sesión (`userEmail`).
+- No usa el flag `isAdmin` de sesión para construir autoridades.
+
+### `JwtService`
+
+- Secreto: `app.jwt.secret=${JWT_SECRET:}`. Debe tener **≥32 bytes** o la aplicación falla al arrancar.
+- Expiración: `JWT_EXPIRATION_MINUTES`, por defecto **60 minutos**.
+- Algoritmo **HS256**, emisor **`DevUT`**.
+- Claims: `sub` (email), `rol`, `uid`, `iat`, `exp`.
+- El login JWT (`POST /api/auth/login`) no crea sesión; el login web (`POST /login`) sí.
+
+### Limitaciones de seguridad observables
+
+- `GET /logout` cambia estado (invalida sesión) y no pasa por CSRF.
+- No hay limitación de intentos de login; solo hay límite en registro.
+- El límite de registro es **por instancia** (memoria), no compartido entre réplicas.
+
+---
+
+## 5. Registro con verificación de email
+
+El registro **no crea el usuario directamente**. Crea una `PendingRegistration`, envía un código y solo crea el `User` cuando el código es correcto.
+
+### Flujo
+
+| Paso | Detalle |
+|---|---|
+| `GET /register` | Muestra el formulario y un token CSRF propio de registro. |
+| `POST /register` | Valida CSRF, aplica `RegistrationRateLimiter`, valida datos y llama a `verification.begin(...)`. Guarda `registrationChallenge` y `registrationEmail` en sesión y redirige a `/verify-email`. |
+| `GET /verify-email` | Exige que exista un challenge en sesión; muestra el email y el formulario del código. |
+| `POST /verify-email` | Valida CSRF y el código; si es correcto invalida la sesión y redirige a `/login` con mensaje de éxito. |
+| `POST /verify-email/resend` | Valida CSRF, aplica el limitador y reenvía un código nuevo; el anterior deja de servir. |
+
+### `RegistrationVerificationService`
+
+- `begin`: normaliza el email, valida nombre/apellidos/contraseña con `AuthService.validateRegistration`, bloquea la solicitud por email (`PESSIMISTIC_WRITE`), comprueba límites y envía.
+- Límites por email: **1 minuto** entre envíos, ventana de **1 hora**, máximo **5 envíos**.
+- Código: **6 dígitos** generados con `SecureRandom`; se guarda **BCrypt**, no en claro.
+- Vigencia: **10 minutos**. Máximo **5 intentos**. Un reenvío invalida el código anterior.
+- Si el envío de correo falla, la transacción hace rollback: no queda solicitud pendiente ni usuario.
+- `verify`: bloquea por challenge, comprueba expiración, intentos, formato `[0-9]{6}` y BCrypt; después crea la cuenta y borra la solicitud.
+
+### `EmailPolicy`
+
+- Normaliza a minúsculas y sin espacios; límite de 254 caracteres; valida dominio, `@`, tamaño de la parte local y formato con `InternetAddress`.
+- Rechaza correos temporales usando `email/disposable-domains.txt` y sus subdominios.
+- No restringe a una lista cerrada: Gmail, Outlook, Hotmail, institucionales y empresas son válidos si cumplen el formato.
+
+### `VerificationMailSender`
+
+- Usa `JavaMailSender`, `app.mail.from` y `app.mail.enabled`.
+- Si `MAIL_ENABLED=false`, falta `MAIL_FROM` o no hay `JavaMailSender`, lanza `IllegalStateException("Email delivery is not configured")` y **no envía**.
+- Asunto: “Confirma tu correo en DEVUT”. El texto incluye el código, su vigencia de 10 minutos y que es de un solo uso.
+- **En este entorno no hay variables `MAIL_*` en `.env` y `MAIL_ENABLED` vale `false` por defecto.** Por eso el registro web completo no se puede probar de extremo a extremo sin configurar SMTP. Los tests usan `@MockBean VerificationMailSender`.
+
+### Otros componentes
+
+- `RegistrationRateLimiter`: ventana de 1 hora, máximo **10 solicitudes por IP**, hasta 10 000 IPs en memoria. Es por instancia.
+- `PendingRegistrationCleanup`: tarea horaria que borra solicitudes vencidas hace más de 24 horas.
+- `PendingRegistration`: tabla `pending_registrations`, clave primaria `correo`, `desafio` único, hashes BCrypt, fechas `Instant`, contadores `envios`/`intentos`.
+
+---
+
+## 6. Autenticación, cuentas y perfil
+
+### `AuthService`
+
+- `authenticate`: valida usuario/contraseña, normaliza el email a minúsculas y compara con BCrypt. Devuelve si el rol es `ADMIN`, el nombre visible y un error legible.
+- `afterPropertiesSet`: si encuentra contraseñas antiguas que no son BCrypt, las re-codifica.
+- `validateRegistration`: nombres ≤255, contraseña UTF-8 ≤72 bytes, mínimo 8 caracteres con mayúscula, número y símbolo, contraseñas repetidas iguales, email válido y no duplicado.
+- `createVerifiedAccount`: crea el usuario con rol `USER` y contraseña ya cifrada; solo se llama tras verificar el código.
+- `updateProfile`: actualiza nombre y apellido, pero **no permite cambiar el email** desde el perfil. El email requiere otro flujo de verificación.
+- No hay `emailVerified` persistido: las cuentas existentes no se consideran verificadas retroactivamente y el login no comprueba ese estado.
+
+### `AdminAccountInitializer`
+
+- Si **todas** las variables `ADMIN_*` están vacías, no hace nada.
+- Si falta `ADMIN_FIRST_NAME`, `ADMIN_LAST_NAME` o `ADMIN_EMAIL`, lanza error.
+- Si el usuario no existe y falta `ADMIN_INITIAL_PASSWORD`, lanza error.
+- Si el usuario ya existe, actualiza nombre/apellidos/email y fuerza rol `ADMIN`, pero **preserva su contraseña**.
+- En el `.env` actual hay `ADMIN_FIRST_NAME`, `ADMIN_LAST_NAME` y `ADMIN_EMAIL`, pero **no** `ADMIN_INITIAL_PASSWORD`. Como el administrador ya existe en Neon, el arranque funciona; en una base vacía habría que definir esa contraseña.
+
+---
+
+## 7. Base de datos, Flyway y Neon
+
+### Configuración (`application.properties`)
+
 ```properties
 spring.datasource.url=${DB_URL:jdbc:h2:mem:devut;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE}
 spring.datasource.username=${DB_USERNAME:sa}
 spring.datasource.password=${DB_PASSWORD:}
-
 spring.jpa.hibernate.ddl-auto=update
 spring.jpa.show-sql=true
-
 spring.flyway.baseline-on-migrate=true
 spring.flyway.baseline-version=1
-spring.flyway.url=${DB_URL_UNPOOLED:${DB_URL:jdbc:h2:mem:devut;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE}}
-spring.flyway.user=${DB_USERNAME:sa}
-spring.flyway.password=${DB_PASSWORD:}
-
+spring.flyway.url=${DB_URL_UNPOOLED:${DB_URL:...H2...}}
 spring.thymeleaf.cache=false
 server.port=8080
-spring.web.resources.cache.cachecontrol.no-cache=true
 spring.servlet.multipart.max-file-size=5MB
-spring.servlet.multipart.max-request-size=51MB          # ← antes 5MB
+spring.servlet.multipart.max-request-size=51MB
 app.media.upload-dir=${MEDIA_UPLOAD_DIR:uploads/experiences}
-
-app.admin.first-name=${ADMIN_FIRST_NAME:}
-app.admin.last-name=${ADMIN_LAST_NAME:}
-app.admin.email=${ADMIN_EMAIL:}
-app.admin.initial-password=${ADMIN_INITIAL_PASSWORD:}
+app.jwt.secret=${JWT_SECRET:}
+app.jwt.expiration-minutes=${JWT_EXPIRATION_MINUTES:60}
+app.mail.enabled=${MAIL_ENABLED:false}
 ```
 
-### Reglas
-- **Datasource app**: `DB_URL` (aquí **PostgreSQL/Neon pooled `-pooler`**, `jdbc:postgresql`, base `DevUT`, ssl `sslmode=require&channel_binding=require`, no se imprime host/usuario/clave). `DB_USERNAME`, `DB_PASSWORD`. 
-- **Flyway usa `DB_URL_UNPOOLED`** (aquí **directa sin `-pooler`**) o `DB_URL`. `spring.flyway.user/password`. **`DB_URL_UNPOOLED` SÍ se usa** (por Flyway). 
-- **Flyway**: `baseline-on-migrate=true`, `baseline-version=1`, **sin V1**. Migraciones `src/main/resources/db/migration` **V2,V3,V4**. Tabla `flyway_schema_history`. 
-- **`ddl-auto=update` + Flyway juntos.** `show-sql`. No se afirmó `ddl-auto=none`. 
-- **`.env` + spring-dotenv**. `.env` git-ignored. Con `.env`, conecta a base real. 
-- **Neon**: `DB_URL` pooled + `DB_URL_UNPOOLED`. 
-- **Admin bootstrap**: `app.admin.*` + `ADMIN_*`. `.env` aquí tiene `ADMIN_FIRST_NAME`, `ADMIN_LAST_NAME`, `ADMIN_EMAIL`. **`ADMIN_INITIAL_PASSWORD` NO en `.env`.** 
+- `DB_URL` es la conexión de la aplicación (en Neon, la pooled).
+- `DB_URL_UNPOOLED` se usa para Flyway (conexión directa).
+- `ddl-auto=update` convive con Flyway; Hibernate completa o ajusta el esquema.
+- `show-sql=true` está activo por defecto. Es cómodo en desarrollo, pero **duplica la latencia de lectura** (ver sección 11).
+- Para H2 local hay que desactivar Flyway (`SPRING_FLYWAY_ENABLED=false`), porque las migraciones V3/V4/V6 no pueden crear un esquema desde cero.
 
 ### `.env` actual (12 claves, sin valores)
-`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_URL`, `DB_URL_UNPOOLED`, `ADMIN_FIRST_NAME`, `ADMIN_LAST_NAME`, `ADMIN_EMAIL`, `MEDIA_UPLOAD_DIR`(**ausente**→default). 
-**App + Flyway leen**: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `DB_URL_UNPOOLED`, 3 `CLOUDINARY_*`, `MEDIA_UPLOAD_DIR`, `app.media.upload-dir`, `ADMIN_*`, `spring.*`. **`CLOUDINARY_URL` NO se lee por el app.** **Cloudinary activo** (3 claves no vacías). 
 
-### Migraciones Flyway (`db/migration`)
-**V2__create_experience_images.sql**: `CREATE TABLE IF NOT EXISTS experience_images(id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, experience_id BIGINT NOT NULL, image_url TEXT NOT NULL, media_type VARCHAR(255), storage_key VARCHAR(255), display_order INTEGER NOT NULL);` + `CREATE INDEX IF NOT EXISTS idx_experience_images_experience_order ON experience_images(experience_id,display_order);`. **Sin FK** (la FK `experience_id→experiences(id)` la añade **Hibernate `ddl-auto=update`**). 
-**V3__add_admin_role_to_users.sql**: `ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin BOOLEAN NOT NULL DEFAULT FALSE;`. 
-**V4__replace_is_admin_with_role.sql**: `ALTER TABLE users ADD COLUMN role VARCHAR(16);` `UPDATE users SET role=CASE WHEN is_admin THEN 'ADMIN' ELSE 'USER' END;` `ALTER COLUMN role SET DEFAULT 'USER', SET NOT NULL;` `ADD CONSTRAINT users_role_check CHECK(role IN ('USER','ADMIN'));` `DROP COLUMN is_admin;`. 
+`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_URL`, `DB_URL_UNPOOLED`, `ADMIN_FIRST_NAME`, `ADMIN_LAST_NAME`, `ADMIN_EMAIL`, `JWT_SECRET`. `JWT_SECRET` tiene 64 caracteres. El código lee las tres claves individuales de Cloudinary; **`CLOUDINARY_URL` no se usa directamente**. **No hay `MEDIA_UPLOAD_DIR`, `MAIL_*`, `JWT_EXPIRATION_MINUTES` ni `ADMIN_INITIAL_PASSWORD`.**
 
-### `flyway_schema_history` aplicado (solo lectura, sin secretos)
-1 BASELINE v1 · 2 V2 create experience images · 3 V3 add admin role to users · 4 V4 replace is admin with role · `success=t`. 
-**H2 default + Flyway V2/V3 en `users` no verificado**; **app no compila.** 
+### Migraciones (`src/main/resources/db/migration`)
 
----
-
-## 6. Modelo de datos + diagrama ER
-
-**JPA mapea 6 entidades. DB real tiene 7 tablas** (6 + `flyway_schema_history`).
-
-```mermaid
-erDiagram
-    users ||--o{ event_comments : autor
-    users ||--o{ experiences : autor
-    users ||--o{ user_events : guarda
-    events ||--o{ event_comments : tiene
-    events ||--o{ user_events : guardado
-    experiences ||--o{ experience_images : galeria
-    users { long id PK string first_name string last_name string email UK string password string role }
-    events { long id PK string title string category string date string time string place string description string accent string image_url }
-    event_comments { long id PK string author string content long event_id long user_id FK datetime created_at }
-    experiences { long id PK string author string content string image_url string media_type string storage_key long user_id FK datetime created_at }
-    experience_images { long id PK long experience_id FK string image_url string media_type string storage_key int display_order }
-    user_events { long id PK long user_id FK long event_id FK datetime saved_at }
-```
-
-| Tabla / Entidad | Campos + reglas |
-|---|---|
-| **`users` / `User`** | `id`,`first_name`,`last_name`,`email`(UK,NOT NULL,minúscula),`password`(BCrypt),**`role` `UserRole @Enumerated STRING NOT NULL len16 default USER`**; DB `users_role_check CHECK(role IN('USER','ADMIN'))`. |
-| **`events` / `Event`** | `id`,`title`,`category`,`date`,`time`,`place`,`description`≤2000,`accent`,`image_url`; **fecha/hora TEXTO**; `image_url` **no se llena**; `findByCategory` no se usa. |
-| **`event_comments` / `EventComment`** | `id`,`author`,`content`≤2000,`event_id`,`created_at`,`user_id`→`users` LAZY; **`event_id` sin FK**; recientes primero; `authorDisplayName`. |
-| **`experiences` / `Experience`** | `id`,`author`,`content`≤4000,`image_url`(código TEXT; **DB varchar255**),`media_type`,`storage_key`,`created_at`,`user_id`→`users`; **`images` `@OneToMany(mappedBy=experience, cascade=ALL, orphanRemoval=true) @OrderBy("position ASC")`**; `getGalleryImages()`. |
-| **`experience_images` / `ExperienceImage`** | `id`,`experience_id`→`experiences` NOT NULL LAZY,`image_url` TEXT NOT NULL,`media_type`,`storage_key`,`position`→`display_order` NOT NULL; **tabla V2 + entidad JPA; sin repository**. |
-| **`user_events` / `UserEvent`** | `id`,`user_id`→`users`,`event_id`→`events`,`saved_at`; **UNIQUE(user_id,event_id)**; **no es inscripción real**. |
-| **`flyway_schema_history`** | Flyway; **no JPA**. |
-
-**`getGalleryImages()`**: si `images` no vacío → eso; sino si `image_url` no blanco + `mediaType` no `video/` → `ExperienceImage` sintético (**compat legado**); `video/` → vacío. 
-**`POST /api/experiences` guarda en `experience_images`. Nuevas experiencias NO llenan `experiences.image_url`.** 
-
-### Estado real Neon (solo lectura; sin PII/secretos/hashes)
-**events=4 · users=2 (1 ADMIN + 1 USER, ambos BCrypt `$2a$10$` len60) · event_comments=0 · experiences=1 (legacy imagen PNG + storage_key + user; `experience_images` no la usa) · user_events=0 · experience_images=0 · flyway_schema_history=4.** `experiences.image_url` real **varchar255**. 
-
----
-
-## 7. Eventos: de dónde salen
-
-`EventService`. `@PostConstruct seedShowcaseIfEmpty` + `@Transactional`. Si `events.count()==0`, 4 eventos (no pisa id; IDENTITY; **no siembra `users`**): 
-
-| Título | Categoría | Fecha | Hora | Lugar | accent |
-|---|---|---|---|---|---|
-| Data & AI Lima Meetup | Datos e IA | Jue, 24 de abril | 7 p. m. | UTEC, Barranco | `#7557ff` |
-| Cloud Native Lima | Nube y DevOps | Sáb, 26 de abril | 10 a. m. | WeWork, Miraflores | `#1591e8` |
-| Software Architecture Night | Ingeniería de software | Mar, 29 de abril | 7:30 p. m. | PUCP, San Miguel | `#f97316` |
-| Startup Talks Lima | Emprendimiento y startups | Jue, 8 de mayo | 6:30 p. m. | CIDE PUCP, San Miguel | `#e84d8a` |
-
-**Ahora `events=4` → no siembra.** `findAll`,`findById`. `/home` 3. `/admin`. `POST /admin/events` **no crea**. **No editar/borrar eventos.**
-
----
-
-## 8. Autenticación, sesión y admin
-
-**Sesión propia `HttpSession`. NO Spring Security web. NO CSRF.** `isAdmin` sesión.
-
-### `AuthService`
-- **No hay admin hardcoded `admin/123456`.** (Test `doesNotAcceptHardcodedDemoCredentials`.) 
-- `authenticate`: no vacíos; `trim().toLowerCase()`; `findUser`; **BCrypt.matches**; `LoginResult(true, user.role()==UserRole.ADMIN, name, null)`. `role==ADMIN` → `isAdmin`. 
-- `register`: nombre+apellido; email; email único; **≥8 + mayúscula + número + símbolo**; igual `repeatedPassword`; **BCrypt**; **`role=USER`**. 
-- **BCrypt** `BCryptPasswordEncoder`. **Legacy**: `afterPropertiesSet`, no `$2a/$2b/$2y$...`, re-encripta + `saveAll`. 
-- `updateProfile`: no usar email ajeno; **no cambia `role`**. 
-- **Sin BD** `ConcurrentHashMap` + `RegisteredUser(...,role)`. 
-- `@Bean passwordEncoder` en `SecurityConfig` (roto); **`AuthService` `new BCryptPasswordEncoder()`.** 
-
-### `AdminAccountInitializer` (`CommandLineRunner`, `@Transactional`)
-`app.admin.first-name/last-name/email/initial-password` + `ADMIN_*`. 
-- Todos blancos → warn skip. firstName/lastName/email blanco → throw. email minúscula. 
-- `findByEmail`. **nuevo**: `initialPassword` obligatorio + **BCrypt** + `role=ADMIN`. **existente**: actualiza nombre/email + `role=ADMIN`, **preserva contraseña**. 
-- `.env`: `ADMIN_FIRST_NAME/ADMIN_LAST_NAME/ADMIN_EMAIL`. **No `ADMIN_INITIAL_PASSWORD`.** DB ya `role=ADMIN`. 
-- **No hardcoded `admin/123456`.** README desactualizado. 
-
-### `PageController` `POST /login`
-`session.displayName`, `session.isAdmin`, `session.userEmail`. `isAdmin`→`/admin`. `POST /register` invalidate→`/login`. `GET /logout`. `currentUser` re-busca `User`. `GET /admin` `isAdmin`. **`/dashboard` no protegida.** APIs 401. `JSESSIONID`. 
-
----
-
-## 9. Pantallas (endpoints HTML)
-
-`@Controller`. `redirect:`. 
-
-| Ruta | Plantilla | Notas |
+| Versión | Contenido | Aplicada en Neon (UTC) |
 |---|---|---|
-| `GET /`,`/login` | auth | `?error`. |
-| `POST /login` | redirect | §8. |
-| `GET /register` | register | `?error`. |
-| `POST /register` | redirect | §8. |
-| `GET /home` | home + events | 3. |
-| `GET /events` | events + events | JS. |
-| `GET /event/{id}` | event-detail | comments,eventSaved,currentUserId;→/events; hardcoded. |
-| `GET /experiencias` | experiences | + galería + `experienceGalleryModal`. ver sin login. |
-| `GET /dashboard` | dashboard | eventos guardados/mis publicaciones; **no redirige**; perfil. |
-| `POST /profile` | /dashboard | `profileUpdated/profileError`. |
-| `GET /admin` | admin | `isAdmin`; **no-op add**. |
-| `POST /admin/events` | /admin?tab=list | `isAdmin`. **no guarda.** |
-| `GET /logout` | /login | invalidate. |
+| **V2** | Crea `experience_images` y su índice `idx_experience_images_experience_order (experiencia_id, orden)`. | 2026-12-04 08:49:01 |
+| **V3** | Añade `users.is_admin` (booleano). | 2026-12-05 00:18:35 |
+| **V4** | Crea `users.role`, rellena desde `is_admin`, aplica `NOT NULL`, `CHECK (role IN ('USER','ADMIN'))` y elimina `is_admin`. | 2026-12-05 00:38:19 |
+| **V5** | Crea `pending_registrations`. | 2026-12-05 04:16:22 |
+| **V6** | **Traduce las columnas al español** en `users`, `events`, `experiences`, `experience_images`, `event_comments`, `user_events` y `pending_registrations`. | **2026-12-05 23:10:18** |
 
-**Fragments**: `navbar`, `footer`, **`experienceGallery(experience)`**, **`experienceGalleryModal`**. 
+**Limitación importante:** las migraciones **no arrancan una base vacía**. `V3` hace `ALTER TABLE users` cuando `users` aún no existe (la crea Hibernate), `V4` no es idempotente y `V6` supone que todas las tablas y columnas anteriores existen. En Neon el historial ya existía y por eso funciona. Para H2 local o una base nueva: usar `SPRING_FLYWAY_ENABLED=false` y dejar que Hibernate cree el esquema, o escribir una migración base real.
 
----
+### Estado real de Neon (verificado en solo lectura)
 
-## 10. Mini-API JSON + flujos + galería
+Consulta directa con `psql` en modo `READ ONLY` el **5 dic 2026 a las 23:57 UTC** sobre la base `DevUT`. **No se ejecutó ninguna escritura.**
 
-Sin CSRF. Sesión. 401 sin login. 
+**`flyway_schema_history`: 6 registros, todos `success = t`.**
 
-**Experiencias**
-- `POST /api/experiences` **`content` + `@RequestParam(required=false) List<MultipartFile> media`** (multipart; **`media` repetido; hasta 10**; vacíos filtrados; **>10 → 400**). → **200** `{id,author,content,images:[{imageUrl,mediaType}],imageUrl,mediaType,createdAt}` (`imageUrl/mediaType` **primera imagen** o `""`). 400 · 500 `{error,technicalDetail}`. 
-- `DELETE /api/experiences/{id}` solo autor → 204/403/401. Borra **`getGalleryImages()`** media + fila; cascade+orphan. 
+| # | Versión | Descripción | Aplicada (UTC) |
+|---:|---:|---|---|
+| 1 | 1 | `<< Flyway Baseline >>` | 2026-12-04 08:48:58 |
+| 2 | 2 | create experience images | 2026-12-04 08:49:01 |
+| 3 | 3 | add admin role to users | 2026-12-05 00:18:35 |
+| 4 | 4 | replace is admin with role | 2026-12-05 00:38:19 |
+| 5 | 5 | pending email verification | 2026-12-05 04:16:22 |
+| 6 | **6** | **traducir columnas al espanol** | **2026-12-05 23:10:18** |
 
-**Eventos guardados** `POST /api/events/{id}/registration` 200 {"saved":true}/404 · `DELETE` 204. 
-**Comentarios** `POST /api/events/{id}/comments` content urlencoded no vacío → 200 `{id,author,content,createdAt:"Ahora"}` · `DELETE /api/events/{eventId}/comments/{commentId}` solo autor → 204/403/404. 
+**Filas actuales:**
 
-**`ExperienceService.create`**: filtra vacíos; **`MAX_PHOTOS_PER_EXPERIENCE=10`**; **`mediaStorage.store`**; `ExperienceImage` `position`; **rollback `uploaded.forEach(mediaStorage::delete)`**; `@Transactional`. **No `experiences.imageUrl` para nuevas.** `@EntityGraph`. 
+| Tabla | Filas |
+|---|---:|
+| `events` | 4 |
+| `users` | 2 (1 `ADMIN`, 1 `USER`) |
+| `experiences` | 1 |
+| `experience_images` | 0 |
+| `event_comments` | 0 |
+| `user_events` | 0 |
+| `pending_registrations` | 0 |
+| `flyway_schema_history` | 6 |
 
-**Galería** `experienceGallery`: **5 visibles + `Ver más (+N)`** + `experience-gallery-photo-hidden`; modal keyboard. **`POST` JS render igual.** 
-
-**Admin no-op.** 
-
----
-
-## 11. Experiencias + imágenes
-
-`MediaStorageService`. **Por foto**: no vacía; **≤5MB**; MIME **JPG/JPEG/PNG/WEBP**; **magic bytes** (PNG sig; WEBP RIFF....WEBP; JPEG FFD8FF); ext `png/webp/jpg`. **≤10 fotos/experiencia.** **multipart max-file 5MB; max-request 51MB.** 
-
-**Cloudinary** (3 claves no vacías): `folder=devut/experiences`, `resource_type=image`, `format=ext`, `secure=true`, `secure_url`,`public_id`. **Aquí activo.** **Sino disco** `uploads/experiences/UUID.ext`, `/uploads/experiences/...`, `MEDIA_UPLOAD_DIR`, `@Value app.media.upload-dir`, `MediaStorageConfig /uploads/experiences/**`, anti path-traversal. 
-**Borrar**: Cloudinary `destroy` si `devut/`; sino `Files.deleteIfExists`; `catch ignored`. `isExternalStorageEnabled`. 
-**Video**: `getGalleryImages` excluye `video/`; **solo imágenes**; plantilla `<video>` no se alimenta. 
-**Legacy `experiences.image_url/media_type/storage_key`.** 
+**V6 está aplicada** y las columnas reales están en español. El esquema exacto, columna por columna, está en la sección 8.
 
 ---
 
-## 12. Frontend + galería
+## 8. Modelo de datos actual (snapshot exacto)
 
-**Templates**: auth, register, home, events, event-detail, experiences, dashboard, admin, fragments. `app.css`, `app.js`, imágenes. español. no-cache. 
-**`app.js`**: jsonRequest; menú; pass; reglas; **galería** (`showGalleryImage`,`openExperienceGallery`,`closeExperienceGallery`,`createExperienceGallery`, keyboard Esc/arrows, 5+`Ver más`, `data-gallery-*`); filtrar; **modal multi-foto `multiple` hasta 10**; tipo/tamaño; `URL.createObjectURL`; `FormData.media` repetido; `post.images`; `createPostElement`; comentarios; guardar; perfil; admin tabs. `textContent`. 
-**`fragments::experienceGallery` + `experienceGalleryModal`.** 
+**7 entidades JPA · 8 tablas** en `public` (incluida `flyway_schema_history`). Tipos, longitudes y nulabilidad tomados de `information_schema` en Neon el 5 dic 2026. Todos los `id` son `bigint` con identidad (`GENERATED BY DEFAULT AS IDENTITY`).
+
+### `users`
+
+| Columna | Tipo | Nulo | Restricción |
+|---|---|---|---|
+| `id` | `bigint` | NO | PK `users_pkey` |
+| `correo` | `varchar(255)` | NO | UK `uk6dotkott2kjsp8vw4d0m25fb7` |
+| `nombre` | `varchar(255)` | NO | |
+| `apellido` | `varchar(255)` | NO | |
+| `contrasena` | `varchar(255)` | NO | |
+| `rol` | `varchar(16)` | NO | CHECK `users_role_check` (`USER`/`ADMIN`) |
+
+> La posición ordinal salta de `contrasena` (5) a `rol` (7): el hueco 6 es `is_admin`, eliminada por V4.
+
+### `events`
+
+| Columna | Tipo | Nulo |
+|---|---|---|
+| `id` | `bigint` | NO (PK) |
+| `titulo` | `varchar(255)` | SÍ |
+| `categoria` | `varchar(255)` | SÍ |
+| `fecha` | `varchar(255)` | SÍ |
+| `hora` | `varchar(255)` | SÍ |
+| `lugar` | `varchar(255)` | SÍ |
+| `descripcion` | `varchar(2000)` | SÍ |
+| `acento` | `varchar(255)` | SÍ |
+| `url_imagen` | `varchar(255)` | SÍ |
+
+### `event_comments`
+
+| Columna | Tipo | Nulo | Restricción |
+|---|---|---|---|
+| `id` | `bigint` | NO | PK `event_comments_pkey` |
+| `autor` | `varchar(255)` | SÍ | |
+| `contenido` | `varchar(2000)` | SÍ | |
+| `creado_en` | `timestamp` (sin zona) | SÍ | |
+| `evento_id` | `bigint` | SÍ | **sin FK** |
+| `usuario_id` | `bigint` | SÍ | FK `fkpk2e2p2xoj94r43co8b06xato` → `users(id)` |
+
+### `experiences`
+
+| Columna | Tipo | Nulo | Restricción |
+|---|---|---|---|
+| `id` | `bigint` | NO | PK `experiences_pkey` |
+| `autor` | `varchar(255)` | SÍ | |
+| `contenido` | `varchar(4000)` | SÍ | |
+| `creado_en` | `timestamp` (sin zona) | SÍ | |
+| `url_imagen` | `varchar(255)` | SÍ | legado |
+| `usuario_id` | `bigint` | SÍ | FK `fka4ya8v26d937nuq7jcddsb18e` → `users(id)` |
+| `tipo_media` | `varchar(255)` | SÍ | |
+| `clave_almacenamiento` | `varchar(255)` | SÍ | |
+
+### `experience_images`
+
+| Columna | Tipo | Nulo | Restricción |
+|---|---|---|---|
+| `id` | `bigint` | NO | PK `experience_images_pkey` |
+| `url_imagen` | `text` | NO | |
+| `tipo_media` | `varchar(255)` | SÍ | |
+| `orden` | `integer` | NO | |
+| `clave_almacenamiento` | `varchar(255)` | SÍ | |
+| `experiencia_id` | `bigint` | NO | FK `fkqvbnucnylrs0uda3va4hsmcq6` → `experiences(id)` |
+
+Índice: `idx_experience_images_experience_order (experiencia_id, orden)`.
+
+### `user_events`
+
+| Columna | Tipo | Nulo | Restricción |
+|---|---|---|---|
+| `id` | `bigint` | NO | PK `user_events_pkey` |
+| `guardado_en` | `timestamp` (sin zona) | NO | |
+| `evento_id` | `bigint` | NO | FK `fkqh8jukuil4jkihri1o262hik7` → `events(id)` |
+| `usuario_id` | `bigint` | NO | FK `fkg3rv1yxrs56ohyn30rlt7vum7` → `users(id)` |
+
+Restricción: **UNIQUE `uk80kr3p4p52i34u1mi2cc5lhcl` (`usuario_id`, `evento_id`)**.
+
+### `pending_registrations`
+
+| Columna | Tipo | Nulo | Restricción |
+|---|---|---|---|
+| `correo` | `varchar(254)` | NO | PK `pending_registrations_pkey` |
+| `desafio` | `varchar(36)` | NO | UK `pending_registrations_challenge_key` |
+| `nombre` | `varchar(255)` | NO | |
+| `apellido` | `varchar(255)` | NO | |
+| `hash_contrasena` | `varchar(60)` | NO | |
+| `hash_codigo` | `varchar(60)` | NO | |
+| `expira_en` | `timestamptz` | NO | |
+| `enviado_en` | `timestamptz` | NO | |
+| `inicio_ventana` | `timestamptz` | NO | |
+| `envios` | `integer` | NO | |
+| `intentos` | `integer` | NO | |
+
+### Notas de discrepancias
+
+- `experiences.url_imagen` es `varchar(255)` en la base **aunque la entidad declare `TEXT`**; Hibernate no la migró con `ddl-auto=update`. Las imágenes nuevas usan `experience_images.url_imagen` (`text NOT NULL`).
+- `event_comments.evento_id` **no** tiene FK; `usuario_id` sí.
+- `pending_registrations` usa `timestamp with time zone`; el resto de `creado_en`/`guardado_en` usa `timestamp without time zone`.
+- Los nombres de restricciones no cambiaron con V6 (UK de `users.correo`: `uk6dotkott2kjsp8vw4d0m25fb7`; UK de `user_events`: `uk80kr3p4p52i34u1mi2cc5lhcl`).
+
+---
+
+## 9. Páginas y API
+
+### `PageController` (MVC)
+
+| Método y ruta | Qué hace |
+|---|---|
+| `GET /`, `GET /login` | Muestra `auth.html`. |
+| `POST /login` | Autentica con `AuthService`, guarda sesión y redirige a `/admin` o `/home`. |
+| `GET /home` | Inicio con eventos. |
+| `GET /events` | Lista de eventos. |
+| `GET /event/{id}` | Detalle + comentarios + si el usuario lo tiene guardado. |
+| `GET /experiencias` | Primeras **10** experiencias + datos de paginación. |
+| `GET /dashboard` | Perfil, experiencias propias y eventos guardados. |
+| `POST /profile` | Actualiza nombre/apellido; no cambia email. |
+| `POST /api/experiences` | Crea experiencia con texto y hasta 10 medios. |
+| `DELETE /api/experiences/{id}` | Borra una experiencia propia. |
+| `POST/DELETE /api/events/{id}/registration` | Guarda/quita un evento. |
+| `POST/DELETE /api/events/{id}/comments` | Crea/borra comentarios propios. |
+| `GET /logout` | Invalida la sesión. |
+| `GET /admin` | Panel de administración (rol `ADMIN`). |
+| `POST /admin/events` | **No-op**: redirige sin guardar. |
+
+### `ExperienceController` (API JSON)
+
+`GET /api/experiences?page=0&size=10`
+
+- **Requiere autenticación** (está bajo `/api/**`), a diferencia de la página pública `/experiencias`.
+- `page` por defecto 0; `size` por defecto 10; válido entre 1 y 30.
+- Devuelve `content`, `currentPage`, `totalPages`, `totalElements` y `hasNext`.
+- Cada elemento incluye `id`, `author`, `content`, `images` (`imageUrl`, `mediaType`), `createdAt` y `canDelete`.
+- `size` fuera de rango o `page` negativo → **400**.
+
+### `RegistrationController`
+
+`GET/POST /register`, `GET/POST /verify-email`, `POST /verify-email/resend`.
+
+### `AuthApiController`
+
+`POST /api/auth/login` con JSON `{ "correo": "...", "password": "..." }`; devuelve `token`, `tipo`, `expiraEnSegundos`, `correo` y `rol`. Email inválido → 400; credenciales incorrectas → 401.
+
+---
+
+## 10. Experiencias, imágenes y frontend
+
+### Creación
+
+`POST /api/experiences` acepta:
+
+- `content` (obligatorio, no vacío).
+- `media` como lista de `MultipartFile` (opcional).
+
+Reglas:
+
+- Máximo **10 archivos** por publicación.
+- Máximo **5 MB** por archivo; máximo de petición **51 MB**.
+- Formatos permitidos: **JPG/JPEG, PNG, WEBP**.
+- Se valida el **MIME declarado y los magic bytes**.
+- Se guarda en **Cloudinary** si hay credenciales; si no, en disco (`uploads/experiences` o `MEDIA_UPLOAD_DIR`).
+- Cada archivo se registra en `experience_images` con URL, tipo, clave de almacenamiento y posición.
+- Si algo falla, se borran los archivos ya subidos y la transacción hace rollback.
+- El borrado de una experiencia propia elimina también sus archivos.
+
+### Paginación actual
+
+- `/experiencias` renderiza en servidor solo la **primera página de 10**.
+- El repositorio obtiene primero los **IDs** de la página y luego carga imágenes/autores solo de esos IDs (`findExperienceIds` + `findWithImagesAndAuthorByIdIn`), evitando traer todas las filas.
+- El botón “Cargar más experiencias” pide `page=1,2,...` a la API y añade las tarjetas.
+- **Limitación verificada:** `/experiencias` es público, pero `GET /api/experiences` exige autenticación. Un visitante anónimo ve las primeras 10 y el botón, pero al pulsarlo recibe **401**. Con sesión iniciada funciona (smoke test).
+- La paginación es **por offset** (`page`/`size`). Si se publican elementos mientras se navega, puede haber duplicados u omisiones; no se ha medido ese caso.
+
+### Galería
+
+- Se muestran **5 imágenes** y un botón “Ver más (+N)”.
+- Modal con navegación por teclado.
+- `fragments.html` contiene `experienceGallery` y `experienceGalleryModal`.
+- El formulario de publicación usa `multiple` y previsualización local.
+- Aunque la plantilla tiene una rama para `video/`, la carga solo acepta imágenes: los videos no se aceptan.
+
+---
+
+## 11. Rendimiento y concurrencia (medido en local)
+
+Los informes completos están en:
+
+- **`EVALUACION_RENDIMIENTO_CONCURRENCIA.md`** — 25/50/100 usuarios, H2 y PostgreSQL 17.9 temporal, lectura/escritura, CPU/memoria.
+- **`EVALUACION_DEVUT.md`** — evaluación funcional, recorridos y primera ronda de concurrencia.
+
+> **Importante:** las mediciones se hicieron sobre una copia temporal **antes** de que el código actual incorporara la paginación de `/experiencias`. Las cifras de esa página describen el código anterior, no el actual. No se repitieron las cargas tras el cambio.
+
+### Hallazgos principales
+
+1. **Carrera en `EventRegistrationService.add` (sigue en el código).**
+   - Hace “comprobar si existe” y luego “insertar”, sin capturar la violación de unicidad.
+   - Con 100 peticiones simultáneas del **mismo usuario/evento**: **6–9 % HTTP 500** (`duplicate key ... uk80kr3p4p52i34u1mi2cc5lhcl`).
+   - Con POST/DELETE alternados: **15,5–17,8 %** de 500.
+   - También se reprodujo en **H2 (2 %)**: es lógica de aplicación, no un fallo de PostgreSQL.
+   - La solución recomendada es `INSERT ... ON CONFLICT DO NOTHING` o capturar `DataIntegrityViolationException` y devolver idempotente; el `DELETE` también debería ser idempotente.
+
+2. **Paginación.**
+   - Antes: `/experiencias` pasaba de **350 req/s (135 ms)** con 0 publicaciones a **13 req/s (3.412 ms)** con 100, en modo dev; en jar, de **432 a 81 req/s**.
+   - `/event/{id}` con 500 comentarios bajaba de **365 a 63 req/s**. Los comentarios **siguen sin paginar**.
+   - El código actual ya pagina `/experiencias` (10 + “Cargar más”), pero **`/home`, `/events`, `/dashboard` y `/admin` siguen cargando todos los eventos** y el detalle sigue cargando todos los comentarios.
+   - La paginación nueva se verificó con 12 experiencias: API página 0 = 10, página 1 = 2; HTML = 10 tarjetas + botón. No se volvió a medir throughput con carga.
+
+3. **`spring.jpa.show-sql=true`** (valor por defecto) **duplica la latencia de lectura** con el jar: **386 → 194 req/s** y **251 → 498 ms** a 100 concurrentes. Recomendación: `false` por defecto y `spring.thymeleaf.cache=true` en producción.
+
+4. **Login:** BCrypt limita a **≈36–38 logins/s** por instancia; a 100 concurrentes la latencia sube a ≈2,5 s por cola. No hay rate limiting de login.
+
+5. **H2 vs PostgreSQL:** resultados de lectura y errores de concurrencia muy parecidos. El cuello de botella es la **CPU de la aplicación/renderizado**, no el motor SQL (PostgreSQL <1–8 % de un núcleo en lectura limpia).
+
+6. **CPU/memoria:** con 100 concurrentes mixtos, la JVM usó ≈4–4,8 núcleos de 16 hilos, 360–506 MB de working set y ≈143 MB de heap sobre 200 MB. PostgreSQL temporal ≈290 MB y poco CPU.
+
+**Límites de la evidencia:** una sola máquina, máximo 100 concurrentes, sin red real, sin Neon/Cloudinary/SMTP reales, sin k6/JMeter. No es una prueba de producción.
+
+---
+
+## 12. Pruebas
+
+**28 tests, 0 fallos** (`mvn test`, verificado el 5 dic 2026).
+
+| Clase | Tests | Cobertura principal |
+|---|---:|---|
+| `AuthServiceTests` | 6 | Login, admin persistido, validaciones, migración de contraseñas antiguas, no credenciales hardcodeadas. |
+| `MediaStorageServiceTests` | 2 | Validación/almacenamiento de medios. |
+| `AdminAccountInitializerTests` | 2 | Creación/actualización del administrador. |
+| `ExperienceServiceTests` | 2 | Creación/borrado de experiencias. |
+| `DevutApplicationTests` | 6 | Contexto, galería, JWT sin sesión, flag `isAdmin` falsificado, cambio de rol invalida JWT, login JWT inválido. |
+| `RegistrationVerificationTests` | 6 | Cuenta solo tras código, expiración/intentos, reenvío, rollback si falla el correo, `EmailPolicy`, CSRF web, email no modificable. |
+| `UserDetailsServiceImplTests` | 2 | Carga de usuarios y autoridades. |
+| `VerificationMailSenderTests` | 2 | Configuración y contenido del correo. |
+
+- Los tests usan H2 en memoria con **`spring.flyway.enabled=false`** y un `JWT_SECRET` de prueba.
+- El envío de correo se simula con `@MockBean VerificationMailSender`.
+- **Smoke test manual adicional** (no forma parte de `mvn test`): jar con H2, 12 experiencias, API 10 + 2, login de formulario con `_csrf`, `/admin` con sesión y 401 de la API para anónimos.
+- **No** hay test automatizado de la carrera de `EventRegistrationService.add` ni de los límites de paginación; esos hallazgos vienen de las pruebas de carga.
 
 ---
 
 ## 13. Cómo ejecutar
 
-```bash
-mvn spring-boot:run   # http://localhost:8080
+### Con la configuración real (Neon + Cloudinary)
+
+1. Crear `.env` con `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `DB_URL_UNPOOLED`, `JWT_SECRET` (≥32 bytes) y las claves de Cloudinary si se van a subir imágenes.
+2. Opcional: `ADMIN_*` para crear/actualizar el administrador. Si la base está vacía, `ADMIN_INITIAL_PASSWORD` es obligatoria.
+3. Ejecutar:
+
+```powershell
+mvn spring-boot:run
 ```
-**Java 21 + Maven.** :8080. **Pero `mvn clean compile` FALLA (`SecurityConfig`).** 
-- **Admin**: `users.role=ADMIN`; `AdminAccountInitializer` con `ADMIN_*`. **No `admin/123456`. README desactualizado.** 
-- **DB**: `.env` `DB_URL/DB_USERNAME/DB_PASSWORD`, **`DB_URL_UNPOOLED`** (Flyway/Neon), PG/SQLServer/H2. **Flyway V2-4.** **H2 default + Flyway no verificado.** 
-- **README `ddl-auto=none`, no Flyway, `.env.example`, admin/123456** **no coinciden con código.** `.env.example` ausente. 
-- **Imágenes**: `CLOUDINARY_*`, `MEDIA_UPLOAD_DIR`, 5MB/10. 
+
+Abrir `http://localhost:8080`.
+
+### Con H2 local (sin tocar Neon)
+
+```powershell
+$env:SPRING_FLYWAY_ENABLED="false"
+$env:JWT_SECRET="una-clave-de-al-menos-32-bytes-para-desarrollo"
+mvn spring-boot:run
+```
+
+- Hibernate crea el esquema (`ddl-auto=update`).
+- Si no se configuran `ADMIN_*`, el inicializador no crea administrador.
+- Para el registro hace falta SMTP; sin él, el flujo devuelve error y no crea cuenta.
+
+### Jar empaquetado
+
+```powershell
+mvn clean package
+java -jar target/devut-0.0.1-SNAPSHOT.jar
+```
+
+### SMTP para el registro
+
+```properties
+MAIL_ENABLED=true
+MAIL_FROM=remitente@dominio-valido.com
+MAIL_HOST=smtp.proveedor.com
+MAIL_PORT=587
+MAIL_USERNAME=...
+MAIL_PASSWORD=...
+MAIL_SMTP_AUTH=true
+MAIL_STARTTLS=true
+```
+
+Sin esas variables, `MAIL_ENABLED` es `false` y el registro no puede completarse.
+
+### Producción (recomendaciones, no aplicadas)
+
+- `spring.jpa.show-sql=false`.
+- `spring.thymeleaf.cache=true`.
+- Dimensionar Hikari y considerar `open-in-view=false`.
+- Corregir la carrera de asistencia y paginar comentarios/eventos.
+- Usar un límite de registro compartido si hay varias réplicas.
 
 ---
 
-## 14. Pruebas automáticas
+## 14. Limitaciones y discrepancias honestas
 
-**11 tests** (no se pueden correr ahora porque **no compila `SecurityConfig`**; antes de estos cambios, 7 unitarias pasaron):
-
-| Clase | # | Prueba |
-|---|---|---|
-| `AuthServiceTests` | 5 | **`doesNotAcceptHardcodedDemoCredentials`**; **`authenticatesAdminFromPersistedAccount` (role ADMIN)**; campos; registro+login; **BCrypt**; **migración texto→BCrypt**. |
-| `MediaStorageServiceTests` | 2 | PNG local; URL; delete; MIME gif. |
-| `AdminAccountInitializerTests` | 2 | **crea admin BCrypt**; **preserva contraseña + role ADMIN**. |
-| `ExperienceServiceTests` | 2 | **orden imágenes**; **rechaza >10**; no sube si >10. |
-| `DevutApplicationTests` | 2 | `@SpringBootTest @AutoConfigureMockMvc`, **H2 `devut_test`, `spring.flyway.enabled=false`, admin blank**; contextLoads; **`rendersGalleryAndMoreButtonForExperiencesWithOverFiveImages`** (`experience-gallery-grid`,`Ver más (+1)`,`experience-gallery-photo-hidden`,6 imágenes). |
-
-**`mvn clean test` → falla compilación.** 
-
----
-
-## 15. Resumen visual
-
-✅ **Funciona (si se arregla `SecurityConfig`):** Spring Boot; Thymeleaf; JPA; **Flyway**; H2/PG/Neon/SQLServer; sesión; **BCrypt**; **users.role**; **AdminAccountInitializer**; eventos; comentarios; guardados; **experiencias multi-imagen 10**; **galería**; **Cloudinary/disco**; API; JS; tests. 
-⚠️ **Parcial/decorativo:** dashboard público; eventos texto; placeholders; **legacy `image_url`**; **video excluida**; **no Spring Security**; `EventForm` no; `event_id` no FK; `.env`. 
-🚧 **No hace nada / roto:** **`SecurityConfig` no compila**; `SeguridadFiltro` vacío; `POST /admin/events` no-op; admin editar/eliminar no; WhatsApp/social/olvidé no; `Event.imageUrl` no; **`mvn clean` no.** 
+1. **Flyway no crea una base desde cero**: V3/V4/V6 dependen del esquema previo. En Neon funciona porque el historial ya existía; en H2 local hay que desactivar Flyway.
+2. **Registro E2E no verificado sin SMTP**: no hay `MAIL_*` en `.env`; los tests simulan el correo. No se afirma que el envío real funcione con un proveedor concreto.
+3. **Neon solo se consultó en lectura**; no se probaron escrituras, pooling real ni latencia de red. Cloudinary y SMTP reales tampoco se probaron.
+4. **La gestión de eventos del admin no persiste**: `POST /admin/events` es un no-op y no hay crear/editar/borrar eventos.
+5. **Carrera de asistencia**: doble clic o dos pestañas pueden devolver HTTP 500 aunque el guardado se haya completado (o no). Sigue sin corregir.
+6. **Paginación parcial**: experiencias sí; comentarios, `/home`, `/events`, `/dashboard` y `/admin` no.
+7. **“Cargar más” falla para visitantes anónimos**: `/experiencias` es público, pero `GET /api/experiences` está bajo `/api/**` y exige autenticación (401 verificado). Con sesión funciona.
+8. **`GET /logout`** no está protegido por CSRF.
+9. **No hay rate limiting de login**; el de registro es por instancia.
+10. **El email no se puede cambiar** desde el perfil; no hay flujo de verificación para cambio de email.
+11. **No hay `emailVerified` persistido**: las cuentas antiguas no se verifican retroactivamente.
+12. **`experiences.url_imagen`** es legado (`varchar(255)`), mientras las imágenes nuevas usan `experience_images` (TEXT).
+13. **El README está desactualizado** en varios puntos: menciona `admin/123456`, `ddl-auto=none` y que no hay Flyway, cuando el código actual usa `ADMIN_*`, `ddl-auto=update` y Flyway V2–V6.
+14. **Las cifras de rendimiento** son locales y anteriores a la paginación de experiencias; no deben presentarse como capacidad de producción.
 
 ---
 
-## 16. Discrepancias honestas + cosas incompletas
+## 15. Glosario breve
 
-1. **🚧 `mvn clean compile` FALLA `SecurityConfig` (`;`, `HttpSecurity`, `authorizateRequests`, `return`, no spring-security-*).** No Spring Security web. **`mvn compile` stale.** 
-2. **Admin NO hardcoded `admin/123456`.** `users.role=ADMIN` + `AdminAccountInitializer`. README **`admin/123456`** obsoleto. 
-3. **README `ddl-auto=none`, no auto, no Flyway.** Código **`ddl-auto=update` + Flyway V2-4 + baseline.** 
-4. **README `.env.example` ausente.** 
-5. **`.env` 12 claves; `ADMIN_*`; `DB_URL_UNPOOLED`; `CLOUDINARY_URL`. `CLOUDINARY_URL` no leída. `ADMIN_INITIAL_PASSWORD` no en `.env`.** 
-6. **`experience_images` + `ExperienceImage`.** Flyway V2; Hibernate FK; 0 filas; no repo; app sigue `experiences.image_url`. `getGalleryImages` legacy. 
-7. **Multi-imagen hasta 10; `POST ... List<MultipartFile> media`; `images` response; max-request 51MB; max-file 5MB; atomic rollback.** 
-8. **`experiences.image_url` real varchar255 vs modelo TEXT.** 
-9. **`users.role` varchar16 NOT NULL DEFAULT 'USER' CHECK; V3 `is_admin` → V4 `role`.** 
-10. **Flyway usa `DB_URL_UNPOOLED`; Neon pooled/unpooled.** 
-11. **`POST /admin/events` no-op. `EventForm` no. `Event.imageUrl` no. `event_id` no FK. `findByCategory` no.** 
-12. **Sin CSRF/Spring Security web; `/dashboard` pública; admin `/login`; admin no usuario extra.** 
-13. **Galería 5 + `Ver más`.** 
-14. **No verificé app en marcha / subida Cloudinary real / H2+Flyway limpio; sí `mvn clean compile` FAIL + BD Neon SOLO LECTURA.** 
-15. **No PII/secretos/hashes impresos. `.env` git-ignore. `cookies.txt`. `.agents`/`skills-lock`/`.github/modernize`.** 
-16. **Skills etc no runtime.** 
+- **Spring Boot / Tomcat**: aplicación y servidor embebido.
+- **Thymeleaf**: plantillas HTML del servidor.
+- **JPA/Hibernate**: mapeo objeto-relacional.
+- **Flyway**: control de versiones del esquema SQL.
+- **BCrypt**: hash lento de contraseñas.
+- **JWT HS256**: token firmado con secreto compartido.
+- **CSRF**: protección contra peticiones cruzadas; cookie `XSRF-TOKEN` + cabecera/campo.
+- **`ROLE_USER` / `ROLE_ADMIN`**: autoridades de Spring Security.
+- **`PendingRegistration`**: solicitud temporal antes de crear la cuenta.
+- **`experience_images`**: tabla de imágenes múltiples por experiencia.
+- **`@EntityGraph`**: carga anticipada de relaciones para evitar N+1.
+- **Neon**: PostgreSQL gestionado usado por la aplicación.
 
 ---
 
-## 17. Base de datos real verificada (Neon, solo lectura)
-
-**Consultado Neon PostgreSQL** `DB_URL` (pooled `-pooler`) y `DB_URL_UNPOOLED` (directo); base `DevUT`; `psql` 17; `default_transaction_read_only=on`; **no se imprimen host/usuario/clave/PII/hash; no escribir.** 
-
-- **Flyway app + DB** + `flyway_schema_history`. 
-- **7 tablas**. JPA 6. 
-- **users=2 ADMIN1+USER1 BCrypt.** 
-- **events=4 seed match.** 
-- **experiences=1; experience_images=0.** 
-- **comments=0; user_events=0.** 
-- **schema** + `users_role_check` + `UNIQUE`. 
-- **`.env` 12.** 
-
-**No se ejecutó la app** (no compila + no mutar Flyway/`ddl-auto`/`@PostConstruct`/`AdminAccountInitializer`/auth legacy). 
-
----
-
-## 18. Glosario simple
-
-Spring Boot · Controller · Service · Repository · Entity · **`UserRole`** · DTO · Thymeleaf · JPA/Hibernate · JDBC · **Flyway** · H2/PostgreSQL/**Neon**/SQL Server · **BCrypt** · `HttpSession` · `JSESSIONID` · Multipart · **multi-imagen** · `@OneToMany` · `@EntityGraph` · `@Transactional` · `@PostConstruct` · `CommandLineRunner` · **`AdminAccountInitializer`** · **`experience_images`** · **Cloudinary** · `.env`+spring-dotenv · **`spring-security-crypto`** · **(no) Spring Security web** · **`SecurityConfig`(roto)** · `SeguridadFiltro`. 
-
----
-
-*Documento actualizado tras re-leer el **código actual** + **consultar Neon solo lectura**. **No contiene secretos.** Versión visual: `COMO_FUNCIONA_DEVUT.html`.*
+*Documento actualizado con el código y la base actuales. No contiene secretos. Versión visual: `COMO_FUNCIONA_DEVUT.html`. Informes: `EVALUACION_DEVUT.md` y `EVALUACION_RENDIMIENTO_CONCURRENCIA.md`.*

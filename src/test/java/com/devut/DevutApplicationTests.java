@@ -1,10 +1,14 @@
 package com.devut;
 
 import com.devut.Security.JwtService;
+import com.devut.model.Event;
+import com.devut.model.EventComment;
 import com.devut.model.Experience;
 import com.devut.model.ExperienceImage;
 import com.devut.model.User;
 import com.devut.model.UserRole;
+import com.devut.repository.EventCommentRepository;
+import com.devut.repository.EventRepository;
 import com.devut.repository.ExperienceRepository;
 import com.devut.repository.UserRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -48,6 +52,12 @@ class DevutApplicationTests {
 
     @Autowired
     private ExperienceRepository experiences;
+
+    @Autowired
+    private EventRepository events;
+
+    @Autowired
+    private EventCommentRepository comments;
 
     @Autowired
     private UserRepository users;
@@ -94,6 +104,28 @@ class DevutApplicationTests {
                 .andExpect(content().string(containsString("experience-gallery-grid")))
                 .andExpect(content().string(containsString("Ver más (+1)")))
                 .andExpect(content().string(containsString("experience-gallery-photo-hidden")));
+    }
+
+    @Test
+    void rendersCommentPaginationAndRequestedPage() throws Exception {
+        Event event = new Event();
+        event.setTitle("Pagination test");
+        event = events.saveAndFlush(event);
+
+        for (int index = 0; index < 11; index++) {
+            EventComment comment = new EventComment();
+            comment.setEventId(event.getId());
+            comment.setAuthor("Tester");
+            comment.setContent("Comentario de prueba " + index);
+            comment.setCreatedAt(LocalDateTime.now().plusSeconds(index));
+            comments.save(comment);
+        }
+
+        mockMvc.perform(get("/event/{id}", event.getId()).param("commentPage", "1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Página 2 de 2")))
+                .andExpect(content().string(containsString("Comentario de prueba 0")))
+                .andExpect(content().string(containsString("commentPage=0")));
     }
 
     @Test

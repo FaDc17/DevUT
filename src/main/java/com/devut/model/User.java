@@ -16,20 +16,20 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(name = "nombre", nullable = false)
     private String firstName;
 
-    @Column(nullable = false)
+    @Column(name = "apellido", nullable = false)
     private String lastName;
 
-    @Column(nullable = false, unique = true)
+    @Column(name = "correo", nullable = false, unique = true)
     private String email;
 
-    @Column(nullable = false)
+    @Column(name = "contrasena", nullable = false)
     private String password;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "role", nullable = false, length = 16)
+    @Column(name = "rol", nullable = false, length = 16)
     private UserRole role = UserRole.USER;
 
     public Long getId() { return id; }

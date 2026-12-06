@@ -13,21 +13,21 @@ import jakarta.persistence.UniqueConstraint;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "user_events", uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "event_id"}))
+@Table(name = "user_events", uniqueConstraints = @UniqueConstraint(columnNames = {"usuario_id", "evento_id"}))
 public class UserEvent {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "usuario_id", nullable = false)
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "event_id", nullable = false)
+    @JoinColumn(name = "evento_id", nullable = false)
     private Event event;
 
-    @Column(nullable = false)
+    @Column(name = "guardado_en", nullable = false)
     private LocalDateTime savedAt;
 
     public Long getId() { return id; }

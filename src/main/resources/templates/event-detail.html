@@ -127,6 +127,31 @@
                     th:attr="data-delete-comment=${comment.id}">Eliminar</button>
           </article>
         </div>
+        <nav class="comment-pagination" th:if="${commentsPage.totalPages > 1}"
+             aria-label="Paginación de comentarios">
+          <a class="comment-page-button"
+             th:if="${commentsPage.hasPrevious()}"
+             th:href="@{/event/{id}(id=${event.id},commentPage=${commentsPage.number - 1})}">
+            <span aria-hidden="true">←</span> Anterior
+          </a>
+          <span class="comment-page-button is-disabled" th:unless="${commentsPage.hasPrevious()}"
+                aria-disabled="true">
+            <span aria-hidden="true">←</span> Anterior
+          </span>
+          <span class="comment-page-status"
+                th:text="'Página ' + (${commentsPage.number} + 1) + ' de ' + ${commentsPage.totalPages}">
+            Página 1 de 2
+          </span>
+          <a class="comment-page-button"
+             th:if="${commentsPage.hasNext()}"
+             th:href="@{/event/{id}(id=${event.id},commentPage=${commentsPage.number + 1})}">
+            Siguiente <span aria-hidden="true">→</span>
+          </a>
+          <span class="comment-page-button is-disabled" th:unless="${commentsPage.hasNext()}"
+                aria-disabled="true">
+            Siguiente <span aria-hidden="true">→</span>
+          </span>
+        </nav>
       </section>
     </main>
     <div class="mobile-action">

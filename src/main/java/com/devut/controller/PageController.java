@@ -20,6 +20,8 @@ import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -35,6 +37,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import com.devut.service.EventCommentService;
 
 @Controller
 public class PageController {
@@ -43,15 +46,16 @@ public class PageController {
     private final AuthService authService;
     private final ExperienceService experiences;
     private final EventRegistrationService registrations;
-    private final EventCommentRepository comments;
+    private final EventCommentService eventCommentService;
 
-    public PageController(EventService events, AuthService authService, ExperienceService experiences,
-                           EventRegistrationService registrations, EventCommentRepository comments) {
+
+    public PageController(EventService events, EventCommentService eventCommentService,AuthService authService, ExperienceService experiences,
+                           EventRegistrationService registrations) {
         this.events = events;
         this.authService = authService;
         this.experiences = experiences;
         this.registrations = registrations;
-        this.comments = comments;
+        this.eventCommentService = eventCommentService;
     }
 
     private void addEvents(Model model) {
@@ -106,12 +110,17 @@ public class PageController {
     public String eventList(Model model) { addEvents(model); return "events"; }
 
     @GetMapping("/event/{id}")
-    public String eventDetail(@PathVariable Long id, Model model, HttpSession session) {
+    public String eventDetail(@PathVariable Long id,
+                              @RequestParam(defaultValue = "0") int commentPage,
+                              Model model,
+                              HttpSession session) {
         Event event = events.findById(id);
         if (event == null) return "redirect:/events";
         model.addAttribute("event", event);
-        model.addAttribute("comments", comments.findByEventIdOrderByCreatedAtDesc(id));
         User user = currentUser(session);
+        Page<EventComment> commentsPage = eventCommentService.findByEventId(id, Math.max(0, commentPage), 10);
+        model.addAttribute("comments", commentsPage.getContent());
+        model.addAttribute("commentsPage", commentsPage);
         model.addAttribute("eventSaved", user != null && registrations.isSaved(user.getId(), id));
         model.addAttribute("currentUserId", user == null ? null : user.getId());
         return "event-detail";
@@ -119,7 +128,10 @@ public class PageController {
 
     @GetMapping("/experiencias")
     public String experiences(Model model, HttpSession session) {
-        model.addAttribute("experiences", experiences.findAll());
+        Page<Experience> experiencePage =
+        experiences.findAll(PageRequest.of(0, 10));
+        model.addAttribute("experiences", experiencePage.getContent());
+        model.addAttribute("experiencePage", experiencePage);
         User user = currentUser(session);
         model.addAttribute("currentUserId", user == null ? null : user.getId());
         return "experiences";
@@ -254,7 +266,7 @@ public class PageController {
         comment.setAuthor(user.getFirstName() + " " + user.getLastName());
         comment.setContent(content.trim());
         comment.setCreatedAt(LocalDateTime.now());
-        comments.save(comment);
+        eventCommentService.save(comment);
         return ResponseEntity.ok(Map.of(
                 "id", comment.getId(),
                 "author", comment.getAuthor(),
@@ -270,7 +282,7 @@ public class PageController {
         if (user == null) return unauthorized();
         if (events.findById(eventId) == null) return ResponseEntity.notFound().build();
 
-        long deleted = comments.deleteByIdAndEventIdAndAuthorUserId(commentId, eventId, user.getId());
+        long deleted = eventCommentService.delete(commentId, eventId, user.getId());
         if (deleted == 0) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("error", "No puedes eliminar este comentario."));

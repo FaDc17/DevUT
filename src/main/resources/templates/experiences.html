@@ -62,6 +62,14 @@
             </div>
             <div th:replace="~{fragments :: experienceGallery(${experience})}"></div>
           </article>
+
+          <div id="loadMoreContainer" class="load-more-container"
+               th:if="${experiencePage != null and experiencePage.hasNext()}">
+            <button id="loadMorePosts" type="button">
+              Cargar más experiencias
+            </button>
+          </div>
+
             </div>
           </div>
         </div>

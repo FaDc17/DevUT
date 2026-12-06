@@ -167,7 +167,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const images = Array.isArray(post.images)
       ? post.images.filter(image => image?.imageUrl)
       : (post.imageUrl ? [{ imageUrl: post.imageUrl }] : []);
-    if (images.length) article.append(createExperienceGallery(images));
+    const videos = images.filter(image => image.mediaType?.startsWith('video/'));
+    videos.forEach(videoData => {
+      const media = document.createElement('div');
+      media.className = 'post-media';
+      const video = document.createElement('video');
+      video.src = videoData.imageUrl;
+      video.controls = true;
+      media.append(video);
+      article.append(media);
+    });
+    const photos = images.filter(image => !image.mediaType?.startsWith('video/'));
+    if (photos.length) article.append(createExperienceGallery(photos));
     return article;
   };
 
@@ -309,6 +320,44 @@ document.addEventListener('DOMContentLoaded', () => {
       publishButton.disabled = false;
     }
   });
+
+  const loadMoreContainer = document.getElementById('loadMoreContainer');
+  const loadMorePosts = document.getElementById('loadMorePosts');
+  let nextExperiencePage = 1;
+  let loadingMoreExperiences = false;
+  let hasMoreExperiences = true;
+
+  const loadNextExperiences = async () => {
+    if (loadingMoreExperiences || !hasMoreExperiences || !loadMorePosts) return;
+    loadingMoreExperiences = true;
+    loadMorePosts.disabled = true;
+    loadMorePosts.textContent = 'Cargando...';
+    try {
+      const page = await jsonRequest(`/api/experiences?page=${nextExperiencePage}&size=10`);
+      const loadMoreTarget = loadMoreContainer;
+      page.content.forEach(post => {
+        const element = createPostElement(post, post.canDelete === true);
+        loadMoreTarget?.parentElement?.insertBefore(element, loadMoreTarget);
+      });
+      nextExperiencePage = page.currentPage + 1;
+      hasMoreExperiences = page.hasNext;
+      if (!hasMoreExperiences) {
+        loadMoreContainer?.remove();
+      } else {
+        loadMorePosts.disabled = false;
+        loadMorePosts.textContent = 'Cargar más experiencias';
+      }
+      filterExperiences();
+    } catch (error) {
+      loadMorePosts.disabled = false;
+      loadMorePosts.textContent = 'Cargar más experiencias';
+      alert(error.message);
+    } finally {
+      loadingMoreExperiences = false;
+    }
+  };
+
+  loadMorePosts?.addEventListener('click', loadNextExperiences);
 
   const commentInput = document.getElementById('commentInput');
   const commentButton = document.getElementById('commentButton');

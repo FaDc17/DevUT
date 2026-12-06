@@ -13,14 +13,21 @@ public class Event {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "titulo")
     private String title;
+    @Column(name = "categoria")
     private String category;
+    @Column(name = "fecha")
     private String date;
+    @Column(name = "hora")
     private String time;
+    @Column(name = "lugar")
     private String place;
-    @Column(length = 2000)
+    @Column(name = "descripcion", length = 2000)
     private String description;
+    @Column(name = "acento")
     private String accent;
+    @Column(name = "url_imagen")
     private String imageUrl;
 
     public Long getId() { 

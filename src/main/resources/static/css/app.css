@@ -243,7 +243,11 @@ button { border: 0; background: none; }
 .comment-composer input:focus { border-color: #526b7d; }
 .comment-list { border: 1px solid var(--line); border-radius: 13px; background: var(--surface); overflow: hidden; }
 .comment-item { display: flex; gap: 13px; padding: 20px; border-bottom: 1px solid var(--line); }
-.comment-item:last-child { border-bottom: 0; }
+.comment-pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.comment-page-button { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border: 1px solid var(--line); border-radius: 9px; color: #dce5eb; background: var(--surface); font-size: 11px; font-weight: 600; transition: border-color .2s, background .2s, color .2s; }
+a.comment-page-button:hover { border-color: #526b7d; color: white; background: #142532; }
+.comment-page-button.is-disabled { color: #687b88; opacity: .55; }
+.comment-page-status { color: var(--muted); font-size: 11px; text-align: center; }
 .comment-item > div { flex: 1; }
 .comment-delete { align-self: flex-start; color: var(--muted); font-size: 10px; white-space: nowrap; }
 .comment-delete:hover { color: #ff8a8a; }

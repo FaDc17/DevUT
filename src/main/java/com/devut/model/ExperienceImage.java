@@ -18,16 +18,18 @@ public class ExperienceImage {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "experience_id", nullable = false)
+    @JoinColumn(name = "experiencia_id", nullable = false)
     private Experience experience;
 
-    @Column(name = "image_url", nullable = false, columnDefinition = "TEXT")
+    @Column(name = "url_imagen", nullable = false, columnDefinition = "TEXT")
     private String imageUrl;
 
+    @Column(name = "tipo_media")
     private String mediaType;
+    @Column(name = "clave_almacenamiento")
     private String storageKey;
 
-    @Column(name = "display_order", nullable = false)
+    @Column(name = "orden", nullable = false)
     private int position;
 
     public Long getId() { return id; }

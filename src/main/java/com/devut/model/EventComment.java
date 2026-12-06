@@ -16,13 +16,16 @@ import java.time.LocalDateTime;
 public class EventComment {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "autor")
     private String author;
-    @Column(length = 2000)
+    @Column(name = "contenido", length = 2000)
     private String content;
+    @Column(name = "evento_id")
     private Long eventId;
+    @Column(name = "creado_en")
     private LocalDateTime createdAt;
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id")
+    @JoinColumn(name = "usuario_id")
     private User authorUser;
 
     public Long getId() { return id; }

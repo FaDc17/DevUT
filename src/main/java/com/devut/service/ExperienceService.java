@@ -8,9 +8,16 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.data.domain.PageImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.*;
+import java.util.stream.Collectors;
+import org.springframework.data.domain.*;
 
 @Service
 public class ExperienceService {
@@ -22,6 +29,27 @@ public class ExperienceService {
     public ExperienceService(ExperienceRepository experiences, MediaStorageService mediaStorage) {
         this.experiences = experiences;
         this.mediaStorage = mediaStorage;
+    }
+
+    public Page<Experience> findAll(Pageable pageable) {
+    Page<Long> idsPage = experiences.findExperienceIds(pageable);
+
+    if (idsPage.isEmpty()) {
+        return new PageImpl<>(List.of(), pageable, idsPage.getTotalElements());
+    }
+
+    List<Experience> results =
+            experiences.findWithImagesAndAuthorByIdIn(idsPage.getContent());
+
+    Map<Long, Experience> byId = results.stream()
+            .collect(Collectors.toMap(Experience::getId, e -> e));
+
+    List<Experience> ordered = idsPage.getContent().stream()
+            .map(byId::get)
+            .filter(Objects::nonNull)
+            .toList();
+
+        return new PageImpl<>(ordered, pageable, idsPage.getTotalElements());
     }
 
     public List<Experience> findAll() {

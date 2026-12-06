@@ -21,16 +21,20 @@ import java.util.List;
 public class Experience {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String author;
-    @Column(length = 4000)
-    private String content;
-    @Column(columnDefinition = "TEXT")
-    private String imageUrl;
-    private String mediaType;
-    private String storageKey;
-    private LocalDateTime createdAt;
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id")
+     @Column(name = "autor")
+     private String author;
+     @Column(name = "contenido", length = 4000)
+     private String content;
+     @Column(name = "url_imagen", columnDefinition = "TEXT")
+     private String imageUrl;
+     @Column(name = "tipo_media")
+     private String mediaType;
+     @Column(name = "clave_almacenamiento")
+     private String storageKey;
+     @Column(name = "creado_en")
+     private LocalDateTime createdAt;
+     @ManyToOne(fetch = FetchType.LAZY)
+     @JoinColumn(name = "usuario_id")
     private User authorUser;
     @OneToMany(mappedBy = "experience", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("position ASC")

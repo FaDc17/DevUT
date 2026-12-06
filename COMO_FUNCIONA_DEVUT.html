@@ -1,83 +1,212 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DEVUT — Cómo funciona (simple + visual) · ACTUALIZADO</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEVUT — Cómo funciona (estado actual)</title>
 <style>
-  :root{--bg:#0f1220;--panel:#171a2b;--panel2:#1f2440;--ink:#eef1ff;--muted:#a9b0d0;--line:#2c3355;--brand:#7557ff;--ok:#22c55e;--warn:#f59e0b;--no:#ef4444;--info:#38bdf8}
-  *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Helvetica,Arial,sans-serif}
-  a{color:var(--info)}header.top{padding:32px 24px;background:linear-gradient(135deg,#2a1f6b,#0e2a5e);border-bottom:1px solid var(--line)}header.top h1{margin:0 0 8px;font-size:28px}header.top p{margin:4px 0;color:var(--muted)}
-  .wrap{max-width:1100px;margin:0 auto;padding:24px}nav.toc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:20px 0}nav.toc h2{margin-top:0;font-size:18px}nav.toc ol{columns:2;column-gap:32px;margin:0;padding-left:20px}nav.toc li{margin:4px 0;break-inside:avoid}
-  section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:22px 0}h2{font-size:22px;margin:0 0 12px;border-bottom:1px solid var(--line);padding-bottom:8px}h3{font-size:18px;margin:18px 0 8px;color:#d7dcff}h4{font-size:15px;margin:14px 0 6px;color:#c4cbff}
-  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px;display:block;overflow-x:auto}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--panel2);color:#fff}tr:nth-child(even) td{background:rgba(255,255,255,.02)}
-  code{background:#0b0e1a;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}pre{background:#0b0e1a;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;font-size:13px;line-height:1.45}pre code{border:0;background:none;padding:0}
-  .badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin:2px}.ok{background:rgba(34,197,94,.15);color:var(--ok);border:1px solid rgba(34,197,94,.4)}.warn{background:rgba(245,158,11,.15);color:var(--warn);border:1px solid rgba(245,158,11,.4)}.no{background:rgba(239,68,68,.15);color:var(--no);border:1px solid rgba(239,68,68,.4)}.info{background:rgba(56,189,248,.15);color:var(--info);border:1px solid rgba(56,189,248,.4)}
-  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}.card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px}.card h4{margin-top:0}.muted{color:var(--muted)}.small{font-size:13px}
-  .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:14px 0}.node{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:150px;flex:1}.node strong{display:block;margin-bottom:4px}.arrow{align-self:center;color:var(--brand);font-size:24px;font-weight:800}.layer{border-left:4px solid var(--brand);padding-left:12px;margin:10px 0}
-  .callout{border-left:4px solid var(--warn);background:rgba(245,158,11,.08);padding:10px 12px;border-radius:8px;margin:12px 0}.callout.ok{border-color:var(--ok);background:rgba(34,197,94,.08)}.callout.no{border-color:var(--no);background:rgba(239,68,68,.08)}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.er{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0}.ent{background:#0b0e1a;border:1px solid var(--brand);border-radius:12px;overflow:hidden}.ent h4{margin:0;background:var(--brand);color:#fff;padding:8px 12px}.ent ul{margin:0;padding:10px 12px 12px 22px}.ent li{margin:3px 0;font-size:13px}.pk{color:#fde68a}.fk{color:#93c5fd}.uk{color:#fca5a5}
-  .seq{display:grid;gap:8px;margin:12px 0}.step{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.step .n{display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;background:var(--brand);color:#fff;border-radius:50%;margin-right:8px;font-weight:700}
-  @media(max-width:720px){.grid2{grid-template-columns:1fr}nav.toc ol{columns:1}.arrow{transform:rotate(90deg)}}
-  @media print{body{background:#fff;color:#000}section{border-color:#999;background:#fff}.card,.node,.step,.ent{background:#fff;color:#000}a{color:#000}header.top{background:#fff;color:#000}.muted{color:#333}}
-</style>
-</head>
+:root{--bg:#0f1220;--panel:#171a2b;--panel2:#1f2440;--ink:#eef1ff;--muted:#a9b0d0;--line:#2c3355;--brand:#7557ff;--ok:#22c55e;--warn:#f59e0b;--no:#ef4444;--info:#38bdf8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Helvetica,Arial,sans-serif}
+a{color:var(--info)}header.top{padding:32px 24px;background:linear-gradient(135deg,#2a1f6b,#0e2a5e);border-bottom:1px solid var(--line)}header.top h1{margin:0 0 8px;font-size:28px}header.top p{margin:4px 0;color:var(--muted)}
+.wrap{max-width:1100px;margin:0 auto;padding:24px}nav.toc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:20px 0}nav.toc ol{columns:2;column-gap:32px;margin:0;padding-left:20px}nav.toc li{margin:4px 0;break-inside:avoid}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:22px 0}h2{font-size:22px;margin:0 0 12px;border-bottom:1px solid var(--line);padding-bottom:8px}h3{font-size:18px;margin:18px 0 8px;color:#d7dcff}h4{font-size:15px;margin:14px 0 6px;color:#c4cbff}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px;display:block;overflow-x:auto}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--panel2);color:#fff}tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+code{background:#0b0e1a;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}pre{background:#0b0e1a;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;font-size:13px;line-height:1.45}pre code{border:0;background:none;padding:0}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin:2px}.ok{background:rgba(34,197,94,.15);color:var(--ok);border:1px solid rgba(34,197,94,.4)}.warn{background:rgba(245,158,11,.15);color:var(--warn);border:1px solid rgba(245,158,11,.4)}.no{background:rgba(239,68,68,.15);color:var(--no);border:1px solid rgba(239,68,68,.4)}.info{background:rgba(56,189,248,.15);color:var(--info);border:1px solid rgba(56,189,248,.4)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}.card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px}.muted{color:var(--muted)}.small{font-size:13px}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:14px 0}.node{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:150px;flex:1}.node strong{display:block;margin-bottom:4px}.arrow{align-self:center;color:var(--brand);font-size:24px;font-weight:800}.layer{border-left:4px solid var(--brand);padding-left:12px;margin:10px 0}
+.callout{border-left:4px solid var(--warn);background:rgba(245,158,11,.08);padding:10px 12px;border-radius:8px;margin:12px 0}.callout.ok{border-color:var(--ok);background:rgba(34,197,94,.08)}.callout.no{border-color:var(--no);background:rgba(239,68,68,.08)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.er{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0}.ent{background:#0b0e1a;border:1px solid var(--brand);border-radius:12px;overflow:hidden}.ent h4{margin:0;background:var(--brand);color:#fff;padding:8px 12px}.ent ul{margin:0;padding:10px 12px 12px 22px}.ent li{margin:3px 0;font-size:13px}.uk{color:#fca5a5}.fk{color:#93c5fd}.pk{color:#fde68a}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}nav.toc ol{columns:1}.arrow{transform:rotate(90deg)}}
+@media print{body{background:#fff;color:#000}section{border-color:#999;background:#fff}.card,.node,.ent{background:#fff;color:#000}a{color:#000}header.top{background:#fff;color:#000}.muted{color:#333}}
+</style></head>
 <body>
 <header class="top"><div class="wrap" style="padding:0">
-  <h1>🎟️ DEVUT — Cómo funciona el proyecto</h1>
-  <p><strong>Directorio de eventos DEVUT</strong> · <code>com.devut</code> · Spring Boot <strong>3.4.1</strong> · Java <strong>21</strong> · Maven · <b>ACTUALIZADO</b></p>
-  <p class="muted">Palabras simples + visual. Código actual releído + <b>Neon PostgreSQL consultado solo lectura</b>. <strong>No incluye secretos, claves, hosts, PII, hashes.</strong></p>
-  <p class="muted">Markdown: <code>COMO_FUNCIONA_DEVUT.md</code>. Fecha: 4 dic 2026.</p>
-  <p><span class="badge no">🚧 BUILD ROTO</span> <code>mvn clean compile</code> <b>FALLA</b> por <code>com.devut.Security.SecurityConfig</code>. <code>mvn compile</code> sin clean puede usar <b>clases viejas</b>. <span class="badge info">Flyway</span> <span class="badge ok">users.role</span> <span class="badge ok">experience_images</span> <span class="badge ok">multi-imagen ×10</span> <span class="badge ok">BCrypt</span> <span class="badge ok">Cloudinary</span> <span class="badge no">no Spring Security web</span></p>
+<h1>🎟️ DEVUT — Cómo funciona el proyecto</h1>
+<p><strong>Directorio de eventos DEVUT</strong> · <code>com.devut</code> · Spring Boot <strong>3.4.1</strong> · <strong>Java 21</strong> · Maven · Thymeleaf + JPA</p>
+<p class="muted">Actualizado el <b>5 dic 2026</b> tras releer el código y consultar <b>Neon PostgreSQL en solo lectura</b>. <b>No incluye secretos, hosts, PII ni hashes.</b></p>
+<p>
+<span class="badge ok">✔ mvn clean compile</span>
+<span class="badge ok">✔ 28 tests / 0 fallos</span>
+<span class="badge ok">✔ Flyway V6 aplicada</span>
+<span class="badge ok">✔ paginación 10 + 2 verificada</span>
+<span class="badge ok">✔ login con CSRF verificado</span>
+<span class="badge warn">⚠ carrera de asistencia</span>
+<span class="badge warn">⚠ Flyway no crea BD vacía</span>
+</p>
 </div></header>
-
 <div class="wrap">
 
-<nav class="toc"><h2>📑 Índice</h2><ol>
-<li><a href="#s1">En una frase</a></li><li><a href="#s2">¿Qué hace?</a></li><li><a href="#s3">Tecnologías + build + SecurityConfig</a></li>
-<li><a href="#s4">Arquitectura</a></li><li><a href="#s5">BD + Flyway + Neon</a></li><li><a href="#s6">Modelo + ER</a></li>
-<li><a href="#s7">Eventos</a></li><li><a href="#s8">Auth + admin + sesión</a></li><li><a href="#s9">Pantallas</a></li><li><a href="#s10">API + galería</a></li>
-<li><a href="#s11">Imágenes</a></li><li><a href="#s12">Frontend</a></li><li><a href="#s13">Ejecutar</a></li><li><a href="#s14">Pruebas</a></li><li><a href="#s15">✅/⚠️/🚧</a></li><li><a href="#s16">Honesto</a></li><li><a href="#s17">BD Neon</a></li><li><a href="#s18">Glosario</a></li></ol></nav>
+<nav class="toc"><ol>
+<li><a href="#s1">En una frase</a></li>
+<li><a href="#s2">Qué hace la aplicación</a></li>
+<li><a href="#s3">Tecnologías y build</a></li>
+<li><a href="#s4">Seguridad: JWT y CSRF</a></li>
+<li><a href="#s5">Registro con email</a></li>
+<li><a href="#s6">Cuentas y perfil</a></li>
+<li><a href="#s7">Base de datos y Flyway</a></li>
+<li><a href="#s8">Modelo de datos</a></li>
+<li><a href="#s9">Páginas y API</a></li>
+<li><a href="#s10">Experiencias e imágenes</a></li>
+<li><a href="#s11">Rendimiento y concurrencia</a></li>
+<li><a href="#s12">Pruebas</a></li>
+<li><a href="#s13">Cómo ejecutar</a></li>
+<li><a href="#s14">Limitaciones</a></li>
+<li><a href="#s15">Glosario</a></li>
+</ol></nav>
 
 <section id="s1"><h2>1. En una frase</h2>
-<div class="callout ok"><b>DEVUT = Spring Boot 3 + Thymeleaf + JPA/Hibernate Java 21, Tomcat :8080, 1 controller, servicios, 5 repositorios, 6 entidades, BD relacional (aquí Neon/PostgreSQL; H2/PG/SQLServer), Flyway, HttpSession, BCrypt, admin <code>users.role=ADMIN</code>, mini-API JSON, eventos+comentarios+guardados+experiencias con hasta 10 fotos, Cloudinary/disco.</b></div>
-<div class="callout no"><b>PERO <code>com.devut.Security.SecurityConfig</code> está roto y <code>mvn clean compile</code> no compila.</b></div></section>
+<div class="callout ok"><b>DEVUT es una aplicación web Spring Boot 3 con Thymeleaf y JPA/Hibernate</b> para publicar eventos, guardarlos, comentarlos y compartir experiencias con hasta 10 imágenes. Usa <b>sesión + JWT (HS256)</b>, <b>Spring Security con CSRF</b>, <b>registro con código por email</b>, <b>Cloudinary o disco local</b> y <b>Flyway</b> sobre PostgreSQL/Neon. En local puede arrancar con H2.</div>
+<div class="cards">
+<div class="card"><b>Estado del build</b><br><span class="badge ok">OK</span> <code>mvn clean compile</code> con JDK 21 y <code>java.version=21</code>.</div>
+<div class="card"><b>Pruebas</b><br><span class="badge ok">28/28</span> <code>mvn test</code> termina con exit 0.</div>
+<div class="card"><b>Base real</b><br><span class="badge ok">V6</span> 6 migraciones aplicadas; columnas en español.</div>
+<div class="card"><b>Documentos</b><br><code>EVALUACION_DEVUT.md</code><br><code>EVALUACION_RENDIMIENTO_CONCURRENCIA.md</code></div>
+</div></section>
 
-<section id="s2"><h2>2. ¿Qué hace la aplicación?</h2>
-<div class="grid2">
-<div class="card"><h4>Roles</h4><table><tr><th>Rol</th><th>Puede</th></tr>
-<tr><td><b>Visitante</b></td><td>Ver; registrarse; login.</td></tr>
-<tr><td><b>USER</b></td><td>+ perfil; guardar; comentar/borrar propios; publicar <b>≤10 fotos</b>; borrar propio; panel.</td></tr>
-<tr><td><b>ADMIN</b></td><td>+ <code>/admin</code>. <b><code>users.role=ADMIN</code></b>, no <code>admin/123456</code>. <code>AdminAccountInitializer</code>. <b>No persiste eventos</b>.</td></tr></table></div>
-<div class="card"><h4>Funciones reales</h4><p class="small">Inicio+3 · eventos+buscar+categoría · detalle · comentarios CRUD · guardar eventos · <b>experiencias multi-imagen + galería</b> · buscar · borrar propio · perfil · registro/login/logout BCrypt · <b>role</b> · Cloudinary/disco · 4 semilla · <code>/admin</code>.</p></div>
+<section id="s2"><h2>2. Qué hace la aplicación</h2>
+<h3>Roles</h3>
+<table><tr><th>Rol</th><th>Qué puede hacer</th></tr>
+<tr><td><b>Visitante</b></td><td>Ver páginas públicas, eventos, detalle, experiencias y registrarse.</td></tr>
+<tr><td><b>USER</b></td><td>Iniciar sesión, editar nombre/apellido, guardar/quitar eventos, comentar y borrar sus comentarios, publicar y borrar sus experiencias, ver <code>/dashboard</code>.</td></tr>
+<tr><td><b>ADMIN</b></td><td>Todo lo anterior y entrar a <code>/admin</code> (<code>ROLE_ADMIN</code>). La gestión de eventos es hoy solo visual: <code>POST /admin/events</code> no guarda nada.</td></tr></table>
+<p class="small">El rol vive en <code>users.rol</code> (<code>USER</code>/<code>ADMIN</code>). No hay administrador hardcodeado: la cuenta se crea o actualiza con <code>AdminAccountInitializer</code> desde variables <code>ADMIN_*</code>.</p>
+
+<h3>Recorridos reales</h3>
+<div class="flow">
+<div class="node"><strong>1. Público</strong>Inicio → eventos → detalle → experiencias.</div><div class="arrow">→</div>
+<div class="node"><strong>2. Registro</strong>Formulario → solicitud pendiente → código de 6 dígitos → verificar → cuenta.</div><div class="arrow">→</div>
+<div class="node"><strong>3. Sesión</strong>Login web guarda <code>userEmail</code>, <code>displayName</code> e <code>isAdmin</code>.</div>
 </div>
-<p class="small muted"><b>No funciona:</b> WhatsApp · comunidad · Google/LinkedIn · olvidé · footer · admin add/edit/del evento · mapa · organizador · gratuita · <code>POST /admin/events</code> no-op · <b>build roto</b>.</p></section>
+<div class="flow">
+<div class="node"><strong>4. API JWT</strong>Login JSON → token Bearer → filtro valida <code>uid</code>/<code>rol</code> contra la BD.</div><div class="arrow">→</div>
+<div class="node"><strong>5. Experiencias</strong>10 más recientes + “Cargar más” + hasta 10 imágenes.</div><div class="arrow">→</div>
+<div class="node"><strong>6. Eventos y comentarios</strong>Guardar/quitar eventos y crear/borrar comentarios propios.</div>
+</div></section>
 
-<section id="s3"><h2>3. Tecnologías + build</h2>
-<div class="grid2"><div><h3>Backend</h3><table><tr><th>Tech</th><th>Ver</th><th>Para qué</th></tr>
-<tr><td>Java</td><td>21</td><td>—</td></tr><tr><td>Spring Boot</td><td>3.4.1</td><td>Tomcat :8080</td></tr><tr><td>Maven</td><td>—</td><td>—</td></tr>
-<tr><td>Spring MVC</td><td>starter-web</td><td>HTTP</td></tr><tr><td>Thymeleaf</td><td>starter</td><td>cache off</td></tr><tr><td>JPA+Hibernate</td><td>starter-data-jpa</td><td>ORM,@EntityGraph,@OneToMany</td></tr>
-<tr><td><b>Flyway</b></td><td>flyway-core + flyway-database-postgresql</td><td><b>migraciones V*</b></td></tr>
-<tr><td><b>Spring Security Crypto</b></td><td><b>6.4.2</b></td><td><b>solo BCrypt</b>. <b>NO starter-security/web/config</b></td></tr>
-<tr><td><code>@Bean BCryptPasswordEncoder</code></td><td>—</td><td>SecurityConfig</td></tr><tr><td>spring-dotenv</td><td>4.0.0</td><td>.env</td></tr><tr><td>Cloudinary</td><td>1.39.0</td><td>imágenes</td></tr>
-<tr><td>H2</td><td>runtime</td><td>memoria</td></tr><tr><td>PostgreSQL</td><td>runtime</td><td>Neon/PG</td></tr><tr><td>mssql-jdbc</td><td>runtime</td><td>SQL Server</td></tr><tr><td>spring-boot-starter-test</td><td>—</td><td>JUnit5/Mockito</td></tr></table></div>
-<div><h3>No usa</h3><p class="small muted">Spring Security completo · <b>CSRF</b> · Actuator · WebFlux · Redis · colas · WebSockets · GraphQL · SPA · microservicios · devtools. <b>Flyway sí.</b></p>
-<h4>🚧 <code>com.devut.Security.SecurityConfig</code> + <code>SeguridadFiltro</code></h4>
-<p class="small"><code>SeguridadFiltro</code> clase vacía. <code>SecurityConfig</code>:</p>
-<pre><code>@Bean public BCryptPasswordEncoder passwordEncoder(){...}
-@Bean public SeguridadFiltro seguridadFiltro(HttpSecurity http) throws Exception {
-    http.authorizateRequests(auth -> auth )   // typo + ';' + return
-}</code></pre>
-<ul class="small"><li><b>HttpSecurity no importado</b> + no spring-security-*. <li><b>authorizateRequests</b> no existe. <li>falta <code>;</code>. <li>falta <code>return</code>. 
-<li><b><code>mvn clean compile</code> → ERROR <code>SecurityConfig.java:[21,14] ';' expected</code> BUILD FAILURE.</b> <li><code>mvn compile</code> stale <code>target</code>. <li><b>No Spring Security web filter chain.</b> Sesión propia. <code>passwordEncoder</code>; <code>AuthService</code> usa <code>new</code>; <code>AdminAccountInitializer</code> inyecta bean.</ul></div></div>
-<h3>Frontend</h3><p class="small">HTML5+CSS3+JS vanilla; sin npm; <code>app.css/js</code>,<code>fragments</code>; español; no-cache; <code>?v=</code>; galería.</p></section>
+<section id="s3"><h2>3. Tecnologías y build</h2>
+<div class="grid2"><div>
+<table><tr><th>Tecnología</th><th>Uso</th></tr>
+<tr><td>Java</td><td><b>21</b> (<code>java.version=21</code>)</td></tr>
+<tr><td>Spring Boot</td><td><b>3.4.1</b>, Tomcat :8080</td></tr>
+<tr><td>Maven</td><td>Build y empaquetado</td></tr>
+<tr><td>starter-web</td><td>MVC, REST, Tomcat</td></tr>
+<tr><td>starter-thymeleaf</td><td>Vistas HTML; caché off en desarrollo</td></tr>
+<tr><td>starter-data-jpa</td><td>Hibernate, repositorios, <code>@EntityGraph</code>, <code>@Transactional</code></td></tr>
+<tr><td>starter-security</td><td><code>SecurityFilterChain</code>, CSRF, roles</td></tr>
+<tr><td>spring-security-crypto</td><td><code>BCryptPasswordEncoder</code></td></tr>
+<tr><td>oauth2-jose</td><td>JWT HS256 con Nimbus</td></tr>
+<tr><td>starter-mail</td><td>Código de verificación</td></tr>
+<tr><td>starter-validation</td><td><code>@Valid</code>, <code>@Email</code>, <code>@NotBlank</code></td></tr>
+<tr><td>Flyway</td><td><code>flyway-core</code> + <code>flyway-database-postgresql</code></td></tr>
+<tr><td>spring-dotenv</td><td>4.0.0; carga <code>.env</code></td></tr>
+<tr><td>Cloudinary</td><td>1.39.0</td></tr>
+<tr><td>H2 / PostgreSQL / SQL Server</td><td>H2 por defecto; PostgreSQL/Neon vía <code>DB_URL</code></td></tr>
+</table></div>
+<div><h3>Build actual (verificado)</h3>
+<pre><code>mvn clean compile   # OK con JDK 21
+mvn test            # 28 tests, 0 fallos</code></pre>
+<div class="callout ok"><b>El fallo anterior <code>release version 25 not supported</code> está resuelto:</b> el <code>pom</code> declara Java 21. Ya no existe el <code>POST /register</code> duplicado ni la llamada a <code>authService.register(...)</code>.</div>
+<p class="small">El jar se compiló y ejecutó con <b>JDK 21</b> en este entorno.</p></div></div></section>
 
-<section id="s4"><h2>4. Arquitectura</h2>
-<div class="layer">Navegador (app.js/css)</div><div class="layer">Tomcat :8080 → DispatcherServlet</div><div class="layer">PageController (único @Controller; HttpSession)</div>
-<div class="layer">service.* + AdminAccountInitializer</div><div class="layer">repository.* JpaRepository + @EntityGraph</div><div class="layer">Hibernate→JDBC→driver H2/PG-Neon/SQLServer</div><div class="layer">BD + uploads + Cloudinary + Flyway</div>
-<p class="small muted"><b>com.devut:</b> DevutApplication · config.MediaStorageConfig · controller.PageController · dto.LoginResult · dto.EventForm(no) · model.{User,UserRole,Event,EventComment,Experience,ExperienceImage,UserEvent} · repository.*(5; no ExperienceImageRepository) · service.* · <b>Security.SecurityConfig(roto)</b> · Security.SeguridadFiltro(vacío). DI constructor; @Transactional; @PostConstruct; CommandLineRunner.</p></section>
+<section id="s4"><h2>4. Seguridad: Spring Security + JWT + CSRF</h2>
+<div class="callout ok"><b>SecurityConfig válido.</b> <code>BCryptPasswordEncoder</code>, <code>AuthenticationManager</code>, <code>SeguridadFiltro</code> y <code>SecurityFilterChain</code>.</div>
+<div class="grid2"><div>
+<h3>CSRF</h3>
+<ul class="small">
+<li><code>CookieCsrfTokenRepository.withHttpOnlyFalse()</code> → cookie <code>XSRF-TOKEN</code>.</li>
+<li>Se ignora en <code>POST /api/auth/login</code>, <code>/register</code>, <code>/verify-email</code>, <code>/verify-email/resend</code> y en cualquier petición con <code>Authorization: Bearer</code>.</li>
+<li>El resto de POST/DELETE requiere token: <code>/login</code>, <code>/profile</code>, <code>/api/experiences</code>, <code>/api/events/**</code>, <code>/admin/events</code>.</li>
+<li><code>app.js</code> lee la cookie y envía <code>X-XSRF-TOKEN</code>. Los formularios Thymeleaf con <code>th:action</code> reciben <code>_csrf</code>.</li>
+<li><code>RegistrationController</code> usa además su propio <code>registrationCsrf</code> validado con <code>MessageDigest.isEqual</code>.</li>
+</ul>
+</div><div>
+<h3>Autorización</h3>
+<table><tr><th>Ruta</th><th>Regla</th></tr>
+<tr><td><code>/</code>, <code>/login</code>, <code>/register</code>, <code>/verify-email*</code>, <code>/home</code>, <code>/events</code>, <code>/event/**</code>, <code>/experiencias</code>, <code>/api/auth/login</code>, estáticos</td><td><code>permitAll</code></td></tr>
+<tr><td><code>/admin</code>, <code>/admin/**</code></td><td><code>hasRole("ADMIN")</code></td></tr>
+<tr><td><code>/dashboard</code>, <code>/profile</code>, <code>/api/**</code></td><td><code>authenticated</code></td></tr>
+<tr><td>Cualquier otra</td><td><code>permitAll</code></td></tr></table>
+<p class="small">Sin autenticación: 401 JSON en <code>/api/**</code>; redirección a <code>/login</code> fuera. Sin permiso: 403 JSON o 403. <b><code>session.isAdmin</code> no concede <code>ROLE_ADMIN</code></b> (hay test con flag falsificado).</p>
+</div></div>
 
-<section id="s5"><h2>5. Base de datos + Flyway + Neon</h2>
+<h3>SeguridadFiltro</h3>
+<ul class="small">
+<li>Con <code>Authorization: Bearer &lt;token&gt;</code>: valida el JWT, carga el usuario por <code>subject</code> (email), comprueba que <code>uid</code> y <code>rol</code> coincidan con la BD y autentica.</li>
+<li>Token inválido → limpia el <code>SecurityContext</code>.</li>
+<li>Sin cabecera Bearer → autentica desde la sesión (<code>userEmail</code>).</li>
+<li>No construye autoridades desde el flag <code>isAdmin</code> de sesión.</li>
+</ul>
+
+<h3>JwtService y API</h3>
+<ul class="small">
+<li><code>app.jwt.secret=${JWT_SECRET:}</code>; debe tener <b>≥32 bytes</b> o la aplicación falla al arrancar.</li>
+<li>Expiración <code>JWT_EXPIRATION_MINUTES</code>, por defecto <b>60 minutos</b>.</li>
+<li><b>HS256</b>, emisor <code>DevUT</code>; claims <code>sub</code>, <code>rol</code>, <code>uid</code>, <code>iat</code>, <code>exp</code>.</li>
+<li><code>POST /api/auth/login</code> devuelve <code>token</code>, <code>tipo</code>, <code>expiraEnSegundos</code>, <code>correo</code> y <code>rol</code>. Email inválido → 400; credenciales incorrectas → 401.</li>
+</ul>
+<div class="callout"><b>Limitaciones de seguridad:</b> <code>GET /logout</code> cambia estado sin CSRF; no hay rate limiting de login; el límite de registro es por instancia (memoria), no compartido entre réplicas.</div></section>
+
+<section id="s5"><h2>5. Registro con verificación de email</h2>
+<div class="callout"><b>El registro no crea el usuario directamente.</b> Crea una <code>PendingRegistration</code>, envía un código y solo crea el <code>User</code> cuando el código es correcto.</div>
+<div class="flow">
+<div class="node"><strong>GET /register</strong>Formulario + CSRF propio.</div><div class="arrow">→</div>
+<div class="node"><strong>POST /register</strong>Valida CSRF, limita por IP, valida datos y guarda la solicitud.</div><div class="arrow">→</div>
+<div class="node"><strong>Email</strong>Código de 6 dígitos, vigencia 10 min.</div><div class="arrow">→</div>
+<div class="node"><strong>POST /verify-email</strong>Verifica el código y crea la cuenta.</div>
+</div>
+<table><tr><th>Paso</th><th>Detalle</th></tr>
+<tr><td><code>GET /register</code></td><td>Muestra el formulario y un token CSRF propio de registro.</td></tr>
+<tr><td><code>POST /register</code></td><td>Valida CSRF, aplica <code>RegistrationRateLimiter</code>, valida y llama a <code>verification.begin(...)</code>. Guarda <code>registrationChallenge</code>/<code>registrationEmail</code> y redirige a <code>/verify-email</code>.</td></tr>
+<tr><td><code>GET /verify-email</code></td><td>Exige un challenge en sesión; muestra email y formulario del código.</td></tr>
+<tr><td><code>POST /verify-email</code></td><td>Valida CSRF y código; si es correcto invalida la sesión y redirige a <code>/login</code>.</td></tr>
+<tr><td><code>POST /verify-email/resend</code></td><td>Valida CSRF, aplica el limitador y reenvía; el código anterior deja de servir.</td></tr></table>
+
+<div class="grid2"><div>
+<h3>RegistrationVerificationService</h3>
+<ul class="small">
+<li><code>begin</code>: normaliza email, valida con <code>AuthService.validateRegistration</code>, bloquea por email (<code>PESSIMISTIC_WRITE</code>), comprueba límites y envía.</li>
+<li>Límites por email: <b>1 minuto</b> entre envíos, ventana de <b>1 hora</b>, máximo <b>5 envíos</b>.</li>
+<li>Código de <b>6 dígitos</b> con <code>SecureRandom</code>; se guarda <b>BCrypt</b>, no en claro.</li>
+<li>Vigencia <b>10 minutos</b>; máximo <b>5 intentos</b>; un reenvío invalida el anterior.</li>
+<li>Si el correo falla, hay rollback: no queda solicitud ni usuario.</li>
+<li><code>verify</code>: bloquea por challenge, comprueba expiración, intentos, formato <code>[0-9]{6}</code> y BCrypt; crea la cuenta y borra la solicitud.</li>
+</ul>
+</div><div>
+<h3>EmailPolicy y correo</h3>
+<ul class="small">
+<li>Normaliza a minúsculas y sin espacios; ≤254 caracteres; valida dominio, <code>@</code>, parte local y formato con <code>InternetAddress</code>.</li>
+<li>Rechaza correos temporales con <code>email/disposable-domains.txt</code> y sus subdominios.</li>
+<li>Gmail, Outlook, Hotmail, institucionales y empresas son válidos si cumplen formato.</li>
+<li><code>VerificationMailSender</code>: si <code>MAIL_ENABLED=false</code>, falta <code>MAIL_FROM</code> o no hay <code>JavaMailSender</code>, lanza <code>IllegalStateException("Email delivery is not configured")</code> y <b>no envía</b>.</li>
+<li>Asunto: “Confirma tu correo en DEVUT”; código, vigencia de 10 min y uso único.</li>
+</ul>
+</div></div>
+<div class="callout no"><b>En este entorno no hay <code>MAIL_*</code> en <code>.env</code> y <code>MAIL_ENABLED=false</code>.</b> El registro web completo no se puede probar de extremo a extremo sin SMTP. Los tests usan <code>@MockBean VerificationMailSender</code>.</div>
+<p class="small"><b>Otros:</b> <code>RegistrationRateLimiter</code> (1 hora, 10 solicitudes/IP, 10 000 IPs, por instancia); <code>PendingRegistrationCleanup</code> (borra vencidas hace más de 24 h cada hora); <code>PendingRegistration</code> (<code>correo</code> PK, <code>desafio</code> UK, hashes BCrypt, <code>Instant</code>, contadores).</p></section>
+
+<section id="s6"><h2>6. Cuentas y perfil</h2>
+<div class="grid2"><div>
+<h3>AuthService</h3>
+<ul class="small">
+<li><code>authenticate</code>: valida usuario/contraseña, normaliza email y compara con BCrypt; devuelve si es <code>ADMIN</code>, nombre y error legible.</li>
+<li><code>afterPropertiesSet</code>: re-codifica contraseñas antiguas que no son BCrypt.</li>
+<li><code>validateRegistration</code>: nombres ≤255; contraseña UTF-8 ≤72 bytes; mínimo 8 con mayúscula, número y símbolo; repetidas iguales; email válido y no duplicado.</li>
+<li><code>createVerifiedAccount</code>: crea <code>USER</code> con contraseña ya cifrada; solo tras verificar el código.</li>
+<li><code>updateProfile</code>: actualiza nombre/apellido, pero <b>no permite cambiar el email</b>.</li>
+<li>No hay <code>emailVerified</code> persistido: las cuentas antiguas no se verifican retroactivamente y el login no comprueba ese estado.</li>
+</ul>
+</div><div>
+<h3>AdminAccountInitializer</h3>
+<ul class="small">
+<li>Si <b>todas</b> las variables <code>ADMIN_*</code> están vacías, no hace nada.</li>
+<li>Si falta <code>ADMIN_FIRST_NAME</code>, <code>ADMIN_LAST_NAME</code> o <code>ADMIN_EMAIL</code>, lanza error.</li>
+<li>Si el usuario no existe y falta <code>ADMIN_INITIAL_PASSWORD</code>, lanza error.</li>
+<li>Si ya existe, actualiza nombre/apellidos/email y fuerza <code>ADMIN</code>, pero <b>preserva su contraseña</b>.</li>
+<li>El <code>.env</code> actual tiene los tres datos del admin, pero <b>no</b> <code>ADMIN_INITIAL_PASSWORD</code>. Como el admin ya existe en Neon, el arranque funciona; en una BD vacía habría que definirla.</li>
+</ul>
+</div></div></section>
+
+<section id="s7"><h2>7. Base de datos, Flyway y Neon</h2>
 <pre><code>spring.datasource.url=${DB_URL:jdbc:h2:mem:devut;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE}
 spring.datasource.username=${DB_USERNAME:sa}
 spring.datasource.password=${DB_PASSWORD:}
@@ -86,119 +215,285 @@ spring.jpa.show-sql=true
 spring.flyway.baseline-on-migrate=true
 spring.flyway.baseline-version=1
 spring.flyway.url=${DB_URL_UNPOOLED:${DB_URL:...H2...}}
-spring.flyway.user=${DB_USERNAME:sa}
-spring.flyway.password=${DB_PASSWORD:}
 spring.thymeleaf.cache=false
 server.port=8080
-spring.web.resources.cache.cachecontrol.no-cache=true
 spring.servlet.multipart.max-file-size=5MB
 spring.servlet.multipart.max-request-size=51MB
 app.media.upload-dir=${MEDIA_UPLOAD_DIR:uploads/experiences}
-app.admin.first-name=${ADMIN_FIRST_NAME:}
-app.admin.last-name=${ADMIN_LAST_NAME:}
-app.admin.email=${ADMIN_EMAIL:}
-app.admin.initial-password=${ADMIN_INITIAL_PASSWORD:}</code></pre>
-<table><tr><th>Regla</th><th>Detalle</th></tr>
-<tr><td>App DB</td><td><code>DB_URL</code> <b>aquí Neon PostgreSQL pooled <code>-pooler</code></b>, base <code>DevUT</code>, ssl; <code>DB_USERNAME/PASSWORD</code>. No se imprime.</td></tr>
-<tr><td>Flyway</td><td><b><code>DB_URL_UNPOOLED</code></b> (Neon directa) o <code>DB_URL</code>. <b><code>DB_URL_UNPOOLED</code> sí se usa</b>. baseline v1, sin V1. <b>V2,V3,V4</b>. <code>flyway_schema_history</code>.</td></tr>
-<tr><td>Esquema</td><td><b><code>ddl-auto=update</code> + Flyway</b>. no <code>none</code>. README desactualizado.</td></tr>
-<tr><td>.env</td><td>spring-dotenv; <b>12 claves</b>; git-ignore. no secretos.</td></tr></table>
+app.jwt.secret=${JWT_SECRET:}
+app.jwt.expiration-minutes=${JWT_EXPIRATION_MINUTES:60}
+app.mail.enabled=${MAIL_ENABLED:false}</code></pre>
+<ul class="small">
+<li><code>DB_URL</code> es la conexión de la app (en Neon, la pooled); <code>DB_URL_UNPOOLED</code> se usa para Flyway.</li>
+<li><code>ddl-auto=update</code> convive con Flyway; Hibernate completa o ajusta el esquema.</li>
+<li><code>show-sql=true</code> está activo por defecto: cómodo en desarrollo, pero duplica la latencia de lectura.</li>
+<li>Para H2 local hay que usar <code>SPRING_FLYWAY_ENABLED=false</code>, porque V3/V4/V6 no crean un esquema desde cero.</li>
+</ul>
 
 <h3>.env actual (12 claves, sin valores)</h3>
-<p class="small"><code>DB_URL</code>,<code>DB_USERNAME</code>,<code>DB_PASSWORD</code>,<code>CLOUDINARY_CLOUD_NAME</code>,<code>CLOUDINARY_API_KEY</code>,<code>CLOUDINARY_API_SECRET</code>,<code>CLOUDINARY_URL</code>,<code>DB_URL_UNPOOLED</code>,<code>ADMIN_FIRST_NAME</code>,<code>ADMIN_LAST_NAME</code>,<code>ADMIN_EMAIL</code>; <code>MEDIA_UPLOAD_DIR</code> <b>ausente</b>. <b>App+Flyway leen subset. <code>CLOUDINARY_URL</code> NO leída. <code>ADMIN_INITIAL_PASSWORD</code> no en .env.</b> <b>Cloudinary activo.</b></p>
+<p class="small"><code>DB_URL</code>, <code>DB_USERNAME</code>, <code>DB_PASSWORD</code>, <code>CLOUDINARY_CLOUD_NAME</code>, <code>CLOUDINARY_API_KEY</code>, <code>CLOUDINARY_API_SECRET</code>, <code>CLOUDINARY_URL</code>, <code>DB_URL_UNPOOLED</code>, <code>ADMIN_FIRST_NAME</code>, <code>ADMIN_LAST_NAME</code>, <code>ADMIN_EMAIL</code>, <code>JWT_SECRET</code>. <b><code>JWT_SECRET</code> tiene 64 caracteres.</b> El código lee las tres claves individuales de Cloudinary; <b><code>CLOUDINARY_URL</code> no se usa directamente</b>. No hay <code>MEDIA_UPLOAD_DIR</code>, <code>MAIL_*</code>, <code>JWT_EXPIRATION_MINUTES</code> ni <code>ADMIN_INITIAL_PASSWORD</code>.</p>
 
-<h3>Migraciones <code>db/migration</code></h3>
-<table><tr><th>V</th><th>SQL</th></tr>
-<tr><td><b>V2__create_experience_images</b></td><td><code>CREATE TABLE IF NOT EXISTS experience_images(id ... IDENTITY PK, experience_id NOT NULL, image_url TEXT NOT NULL, media_type varchar(255), storage_key varchar(255), display_order int NOT NULL)</code> + index. <b>sin FK</b> (FK Hibernate).</td></tr>
-<tr><td><b>V3__add_admin_role_to_users</b></td><td><code>users ADD COLUMN IF NOT EXISTS is_admin boolean NOT NULL DEFAULT false</code>.</td></tr>
-<tr><td><b>V4__replace_is_admin_with_role</b></td><td><code>users ADD COLUMN role varchar(16)</code>; <code>UPDATE role=CASE WHEN is_admin THEN 'ADMIN' ELSE 'USER'</code>; <code>role SET DEFAULT 'USER',NOT NULL</code>; <code>users_role_check CHECK(role IN('USER','ADMIN'))</code>; <code>DROP COLUMN is_admin</code>.</td></tr></table>
-<p class="small"><b>flyway_schema_history:</b> BASELINE v1 + V2 + V3 + V4, success. <b>H2+Flyway no verificado; app no compila.</b></p></section>
+<h3>Migraciones</h3>
+<table><tr><th>Versión</th><th>Contenido</th><th>Aplicada en Neon (UTC)</th></tr>
+<tr><td><b>V2</b></td><td>Crea <code>experience_images</code> y el índice <code>idx_experience_images_experience_order (experiencia_id, orden)</code>.</td><td>2026-12-04 08:49:01</td></tr>
+<tr><td><b>V3</b></td><td>Añade <code>users.is_admin</code>.</td><td>2026-12-05 00:18:35</td></tr>
+<tr><td><b>V4</b></td><td>Crea <code>users.role</code>, rellena desde <code>is_admin</code>, aplica <code>NOT NULL</code>, <code>CHECK</code> y elimina <code>is_admin</code>.</td><td>2026-12-05 00:38:19</td></tr>
+<tr><td><b>V5</b></td><td>Crea <code>pending_registrations</code>.</td><td>2026-12-05 04:16:22</td></tr>
+<tr><td><b>V6</b></td><td><b>Traduce las columnas al español</b> en las siete tablas de negocio.</td><td><b>2026-12-05 23:10:18</b></td></tr></table>
+<div class="callout no"><b>Flyway no arranca una base vacía.</b> <code>V3</code> hace <code>ALTER TABLE users</code> cuando <code>users</code> aún no existe (la crea Hibernate); <code>V4</code> no es idempotente; <code>V6</code> supone que todas las tablas y columnas anteriores existen. En Neon funciona porque el historial ya existía. Para H2 o una BD nueva: desactivar Flyway y dejar que Hibernate cree el esquema, o escribir una migración base real.</div>
 
-<section id="s6"><h2>6. Modelo + ER</h2>
-<p><b>JPA 6 entidades. BD 7 tablas</b> (+ <code>flyway_schema_history</code>).</p>
-<div class="er">
-<div class="ent"><h4>users</h4><ul><li>id PK<li>first_name<li>last_name<li>email UK<li>password BCrypt<li><b>role</b> USER/ADMIN NOT NULL len16 default USER CHECK</ul></div>
-<div class="ent"><h4>events</h4><ul><li>id PK<li>title<li>category<li>date <i>texto</i><li>time <i>texto</i><li>place<li>description≤2000<li>accent<li>image_url <i>no</i></ul></div>
-<div class="ent"><h4>event_comments</h4><ul><li>id PK<li>author<li>content≤2000<li>event_id <i>no FK</i><li>user_id FK→users<li>created_at</ul></div>
-<div class="ent"><h4>experiences</h4><ul><li>id PK<li>author<li>content≤4000<li>image_url (código TEXT; <b>DB varchar255</b>)<li>media_type<li>storage_key<li>user_id FK<li>created_at<li><b>images @OneToMany ALL orphan @OrderBy position</b></ul></div>
-<div class="ent"><h4>experience_images</h4><ul><li>id PK<li>experience_id FK→experiences NOT NULL<li>image_url TEXT NOT NULL<li>media_type<li>storage_key<li><b>position→display_order</b> NOT NULL<li>V2 + <code>@Entity</code><li><b>no repository</b></ul></div>
-<div class="ent"><h4>user_events</h4><ul><li>id PK<li>user_id FK<li>event_id FK<li>saved_at<li><span class="uk">UNIQUE(user_id,event_id)</span></ul></div></div>
-<p class="small"><b>getGalleryImages():</b> images; sino legacy <code>image_url</code> no <code>video/</code>; sintético; <code>video/</code> vacío. <b>nuevas en experience_images, no experiences.image_url.</b></p>
-<h3>Estado real Neon (solo lectura; sin PII/secretos/hash)</h3>
-<table><tr><th>Tabla</th><th>Filas</th></tr><tr><td>events</td><td><b>4</b></td></tr><tr><td>users</td><td><b>2</b> (1 ADMIN+1 USER; BCrypt $2a$10$ len60)</td></tr><tr><td>event_comments</td><td>0</td></tr><tr><td>experiences</td><td><b>1</b> (legacy PNG+storage_key+user)</td></tr><tr><td>experience_images</td><td>0</td></tr><tr><td>user_events</td><td>0</td></tr><tr><td>flyway_schema_history</td><td>4</td></tr></table></section>
+<h3>Estado real de Neon (verificado en solo lectura)</h3>
+<p class="small">Consulta directa con <code>psql</code> en modo <code>READ ONLY</code> el <b>5 dic 2026 a las 23:57 UTC</b> sobre la base <code>DevUT</code>. <b>No se ejecutó ninguna escritura.</b></p>
+<div class="grid2"><div>
+<h4>Flyway: 6 registros, todos <code>success = t</code></h4>
+<table><tr><th>#</th><th>Versión</th><th>Descripción</th><th>Aplicada (UTC)</th></tr>
+<tr><td>1</td><td>1</td><td><code>&lt;&lt; Flyway Baseline &gt;&gt;</code></td><td>2026-12-04 08:48:58</td></tr>
+<tr><td>2</td><td>2</td><td>create experience images</td><td>2026-12-04 08:49:01</td></tr>
+<tr><td>3</td><td>3</td><td>add admin role to users</td><td>2026-12-05 00:18:35</td></tr>
+<tr><td>4</td><td>4</td><td>replace is admin with role</td><td>2026-12-05 00:38:19</td></tr>
+<tr><td>5</td><td>5</td><td>pending email verification</td><td>2026-12-05 04:16:22</td></tr>
+<tr><td>6</td><td><b>6</b></td><td><b>traducir columnas al espanol</b></td><td><b>2026-12-05 23:10:18</b></td></tr></table>
+</div><div>
+<h4>Filas actuales</h4>
+<table><tr><th>Tabla</th><th>Filas</th></tr>
+<tr><td><code>events</code></td><td>4</td></tr>
+<tr><td><code>users</code></td><td>2 (1 ADMIN, 1 USER)</td></tr>
+<tr><td><code>experiences</code></td><td>1</td></tr>
+<tr><td><code>experience_images</code></td><td>0</td></tr>
+<tr><td><code>event_comments</code></td><td>0</td></tr>
+<tr><td><code>user_events</code></td><td>0</td></tr>
+<tr><td><code>pending_registrations</code></td><td>0</td></tr>
+<tr><td><code>flyway_schema_history</code></td><td><b>6</b></td></tr></table>
+</div></div>
+<p class="small"><b>V6 está aplicada</b> y las columnas reales están en español. El esquema exacto, columna por columna, está en la sección 8.</p></section>
 
-<section id="s7"><h2>7. Eventos</h2><p><code>@PostConstruct seedShowcaseIfEmpty</code>; si count==0 inserta 4; no siembra users; no-op ahora events=4.</p>
-<table><tr><th>Título</th><th>Categoría</th><th>Fecha</th><th>Hora</th><th>Lugar</th><th>accent</th></tr>
-<tr><td>Data &amp; AI Lima Meetup</td><td>Datos e IA</td><td>Jue, 24 de abril</td><td>7 p. m.</td><td>UTEC, Barranco</td><td>#7557ff</td></tr>
-<tr><td>Cloud Native Lima</td><td>Nube y DevOps</td><td>Sáb, 26 de abril</td><td>10 a. m.</td><td>WeWork, Miraflores</td><td>#1591e8</td></tr>
-<tr><td>Software Architecture Night</td><td>Ingeniería de software</td><td>Mar, 29 de abril</td><td>7:30 p. m.</td><td>PUCP, San Miguel</td><td>#f97316</td></tr>
-<tr><td>Startup Talks Lima</td><td>Emprendimiento y startups</td><td>Jue, 8 de mayo</td><td>6:30 p. m.</td><td>CIDE PUCP, San Miguel</td><td>#e84d8a</td></tr></table></section>
+<section id="s8"><h2>8. Modelo de datos actual (snapshot exacto)</h2>
+<p><b>7 entidades JPA · 8 tablas</b> en <code>public</code> (incluida <code>flyway_schema_history</code>). Tipos, longitudes y nulabilidad tomados de <code>information_schema</code> en Neon el 5 dic 2026. Todos los <code>id</code> son <code>bigint</code> con identidad.</p>
 
-<section id="s8"><h2>8. Autenticación + admin + sesión</h2>
-<div class="callout no"><b>HttpSession propia. NO Spring Security web. NO CSRF. NO hardcoded admin/123456. admin=users.role=ADMIN.</b></div>
-<h3>AuthService</h3><ul class="small"><li>no vacíos; trim/lowercase; BCrypt; <code>LoginResult(true, role==ADMIN,name,null)</code>. <li>register role USER; ≥8+mayús+num+símbolo; email único; BCrypt. <li>legacy plaintext→BCrypt startup. <li>updateProfile no role. <li>no-DB ConcurrentHashMap. <li>BCryptPasswordEncoder; SecurityConfig bean roto.</ul>
-<h3>AdminAccountInitializer (CommandLineRunner)</h3><ul class="small"><li><code>app.admin.*</code>/<code>ADMIN_*</code>. <li>all blank skip; any blank throw. <li>nuevo: initialPassword + BCrypt + ADMIN. <li>existente: actualiza + ADMIN + <b>preserva password</b>. <li>.env: ADMIN_FIRST_NAME/LAST_NAME/EMAIL; <b>no ADMIN_INITIAL_PASSWORD</b>. <li>DB admin + no hardcoded.</ul>
-<h3>Sesión</h3><p class="small"><code>displayName</code>,<code>isAdmin</code>,<code>userEmail</code>; invalidate; JSESSIONID; currentUser; <code>GET /admin isAdmin</code>; APIs 401; <b>/dashboard pública</b>.</p></section>
+<h3><code>users</code></h3>
+<table><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Restricción</th></tr>
+<tr><td><code>id</code></td><td><code>bigint</code></td><td>NO</td><td>PK <code>users_pkey</code></td></tr>
+<tr><td><code>correo</code></td><td><code>varchar(255)</code></td><td>NO</td><td>UK <code>uk6dotkott2kjsp8vw4d0m25fb7</code></td></tr>
+<tr><td><code>nombre</code></td><td><code>varchar(255)</code></td><td>NO</td><td></td></tr>
+<tr><td><code>apellido</code></td><td><code>varchar(255)</code></td><td>NO</td><td></td></tr>
+<tr><td><code>contrasena</code></td><td><code>varchar(255)</code></td><td>NO</td><td></td></tr>
+<tr><td><code>rol</code></td><td><code>varchar(16)</code></td><td>NO</td><td>CHECK <code>users_role_check</code> (<code>USER</code>/<code>ADMIN</code>)</td></tr></table>
+<p class="small">La posición ordinal salta de <code>contrasena</code> (5) a <code>rol</code> (7): el hueco 6 es <code>is_admin</code>, eliminada por V4.</p>
 
-<section id="s9"><h2>9. Pantallas</h2>
-<table><tr><th>Ruta</th><th>Notas</th></tr>
-<tr><td>GET / /login → auth</td><td>?error</td></tr><tr><td>POST /login</td><td>§8</td></tr><tr><td>GET/POST /register</td><td>§8</td></tr>
-<tr><td>GET /home</td><td>events+3</td></tr><tr><td>GET /events</td><td>JS</td></tr><tr><td>GET /event/{id}</td><td>comments,eventSaved,currentUserId; hardcoded;→/events</td></tr>
-<tr><td>GET /experiencias</td><td>galería + modal; ver sin login</td></tr><tr><td>GET /dashboard</td><td>saved/myExp; no redirige</td></tr><tr><td>POST /profile</td><td>§8</td></tr>
-<tr><td>GET /admin</td><td>isAdmin</td></tr><tr><td>POST /admin/events</td><td><b>no-op</b></td></tr><tr><td>GET /logout</td><td>invalidate</td></tr></table>
-<p class="small muted"><b>Fragments:</b> navbar, footer, <b>experienceGallery</b>, <b>experienceGalleryModal</b>.</p></section>
+<h3><code>events</code></h3>
+<table><tr><th>Columna</th><th>Tipo</th><th>Nulo</th></tr>
+<tr><td><code>id</code></td><td><code>bigint</code></td><td>NO (PK)</td></tr>
+<tr><td><code>titulo</code></td><td><code>varchar(255)</code></td><td>SÍ</td></tr>
+<tr><td><code>categoria</code></td><td><code>varchar(255)</code></td><td>SÍ</td></tr>
+<tr><td><code>fecha</code></td><td><code>varchar(255)</code></td><td>SÍ</td></tr>
+<tr><td><code>hora</code></td><td><code>varchar(255)</code></td><td>SÍ</td></tr>
+<tr><td><code>lugar</code></td><td><code>varchar(255)</code></td><td>SÍ</td></tr>
+<tr><td><code>descripcion</code></td><td><code>varchar(2000)</code></td><td>SÍ</td></tr>
+<tr><td><code>acento</code></td><td><code>varchar(255)</code></td><td>SÍ</td></tr>
+<tr><td><code>url_imagen</code></td><td><code>varchar(255)</code></td><td>SÍ</td></tr></table>
 
-<section id="s10"><h2>10. Mini-API JSON + galería</h2>
-<div class="grid2">
-<div class="card"><h4>Experiencias</h4><p class="small"><b>POST</b> <code>/api/experiences</code> <code>content</code>+<b><code>List&lt;MultipartFile&gt; media</code> repetido ≤10</b>; vacíos filtrados; &gt;10 400. → <b>200</b> {id,author,content,<b>images:[{imageUrl,mediaType}]</b>,<b>imageUrl</b>,<b>mediaType</b>(1ª),createdAt}. 400/500/401. <b>DELETE</b> propio 204; cascade+orphan; borra media.</p></div>
-<div class="card"><h4>Eventos + comentarios</h4><p class="small">POST/DELETE registration 200/204/404. POST comments→200 {id,author,content,createdAt:"Ahora"}; DELETE own 204/403/404. 401 sin login. sin CSRF.</p></div></div>
-<p class="small"><b>ExperienceService:</b> MAX_PHOTOS_PER_EXPERIENCE=10; store; <code>ExperienceImage position</code>; <b>rollback borra subidas</b>; @Transactional; no legacy imageUrl nuevas; @EntityGraph. <b>Galería:</b> 5 + <code>Ver más (+N)</code>, <code>experience-gallery-photo-hidden</code>, modal, keyboard. <b>Admin no-op.</b></p></section>
+<h3><code>event_comments</code></h3>
+<table><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Restricción</th></tr>
+<tr><td><code>id</code></td><td><code>bigint</code></td><td>NO</td><td>PK <code>event_comments_pkey</code></td></tr>
+<tr><td><code>autor</code></td><td><code>varchar(255)</code></td><td>SÍ</td><td></td></tr>
+<tr><td><code>contenido</code></td><td><code>varchar(2000)</code></td><td>SÍ</td><td></td></tr>
+<tr><td><code>creado_en</code></td><td><code>timestamp</code> (sin zona)</td><td>SÍ</td><td></td></tr>
+<tr><td><code>evento_id</code></td><td><code>bigint</code></td><td>SÍ</td><td><b>sin FK</b></td></tr>
+<tr><td><code>usuario_id</code></td><td><code>bigint</code></td><td>SÍ</td><td>FK <code>fkpk2e2p2xoj94r43co8b06xato</code> → <code>users(id)</code></td></tr></table>
 
-<section id="s11"><h2>11. Experiencias + imágenes</h2>
-<ul class="small"><li><b>por foto:</b> no vacía; <b>≤5MB</b>; MIME JPG/JPEG/PNG/WEBP; <b>magic bytes</b>; ext png/webp/jpg. <li><b>≤10 fotos</b>; multipart max-file 5MB; <b>max-request 51MB</b>. 
-<li><b>Cloudinary</b> activo (3 claves): folder devut/experiences; resource_type image; secure; secure_url; public_id. <b>aquí activo.</b> <li><b>disco</b> uploads/experiences/UUID; /uploads/**; MEDIA_UPLOAD_DIR; anti traversal. <li><b>borrar</b>; catch ignored. <li><b>video excluida</b>. <li><b>legacy experiences.image_url...</b></ul></section>
+<h3><code>experiences</code></h3>
+<table><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Restricción</th></tr>
+<tr><td><code>id</code></td><td><code>bigint</code></td><td>NO</td><td>PK <code>experiences_pkey</code></td></tr>
+<tr><td><code>autor</code></td><td><code>varchar(255)</code></td><td>SÍ</td><td></td></tr>
+<tr><td><code>contenido</code></td><td><code>varchar(4000)</code></td><td>SÍ</td><td></td></tr>
+<tr><td><code>creado_en</code></td><td><code>timestamp</code> (sin zona)</td><td>SÍ</td><td></td></tr>
+<tr><td><code>url_imagen</code></td><td><code>varchar(255)</code></td><td>SÍ</td><td>legado</td></tr>
+<tr><td><code>usuario_id</code></td><td><code>bigint</code></td><td>SÍ</td><td>FK <code>fka4ya8v26d937nuq7jcddsb18e</code> → <code>users(id)</code></td></tr>
+<tr><td><code>tipo_media</code></td><td><code>varchar(255)</code></td><td>SÍ</td><td></td></tr>
+<tr><td><code>clave_almacenamiento</code></td><td><code>varchar(255)</code></td><td>SÍ</td><td></td></tr></table>
 
-<section id="s12"><h2>12. Frontend</h2>
-<p class="small"><b>Templates</b> + app.css/js + fragments + imágenes; español; no-cache; <b>galería</b>. <b>app.js:</b> jsonRequest; menú; pass; reglas; <b>multi-foto multiple ≤10 + preview + tipo/tamaño + URL.createObjectURL + FormData.media + post.images + createExperienceGallery</b>; gallery modal Esc/arrows/5+Ver más; filtrar; comentar; guardar; perfil; admin; textContent.</p></section>
+<h3><code>experience_images</code></h3>
+<table><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Restricción</th></tr>
+<tr><td><code>id</code></td><td><code>bigint</code></td><td>NO</td><td>PK <code>experience_images_pkey</code></td></tr>
+<tr><td><code>url_imagen</code></td><td><code>text</code></td><td>NO</td><td></td></tr>
+<tr><td><code>tipo_media</code></td><td><code>varchar(255)</code></td><td>SÍ</td><td></td></tr>
+<tr><td><code>orden</code></td><td><code>integer</code></td><td>NO</td><td></td></tr>
+<tr><td><code>clave_almacenamiento</code></td><td><code>varchar(255)</code></td><td>SÍ</td><td></td></tr>
+<tr><td><code>experiencia_id</code></td><td><code>bigint</code></td><td>NO</td><td>FK <code>fkqvbnucnylrs0uda3va4hsmcq6</code> → <code>experiences(id)</code></td></tr></table>
+<p class="small">Índice: <code>idx_experience_images_experience_order (experiencia_id, orden)</code>.</p>
 
-<section id="s13"><h2>13. Ejecutar</h2><pre><code>mvn spring-boot:run   # http://localhost:8080</code></pre>
-<ul class="small"><li>Java21+Maven. :8080. <li><b><code>mvn clean compile</code> FALLA SecurityConfig.</b> <li>admin <code>users.role=ADMIN</code> + AdminAccountInitializer + <code>ADMIN_*</code>. <b>no admin/123456.</b> <li>DB .env + <code>DB_URL_UNPOOLED</code> Flyway Neon + PG/SQLServer/H2. <li><b>README ddl-auto=none/no Flyway/.env.example/admin123456 obsoleto.</b> <li>Cloudinary + MEDIA_UPLOAD_DIR + 5MB×10 + 51MB.</ul></section>
+<h3><code>user_events</code></h3>
+<table><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Restricción</th></tr>
+<tr><td><code>id</code></td><td><code>bigint</code></td><td>NO</td><td>PK <code>user_events_pkey</code></td></tr>
+<tr><td><code>guardado_en</code></td><td><code>timestamp</code> (sin zona)</td><td>NO</td><td></td></tr>
+<tr><td><code>evento_id</code></td><td><code>bigint</code></td><td>NO</td><td>FK <code>fkqh8jukuil4jkihri1o262hik7</code> → <code>events(id)</code></td></tr>
+<tr><td><code>usuario_id</code></td><td><code>bigint</code></td><td>NO</td><td>FK <code>fkg3rv1yxrs56ohyn30rlt7vum7</code> → <code>users(id)</code></td></tr></table>
+<p class="small">Restricción: <b>UNIQUE <code>uk80kr3p4p52i34u1mi2cc5lhcl</code> (<code>usuario_id</code>, <code>evento_id</code>)</b>.</p>
 
-<section id="s14"><h2>14. Pruebas · <b>11 tests</b> · <b>no se pueden correr (no compila)</b></h2>
-<table><tr><th>Clase</th><th>#</th><th>Prueba</th></tr>
-<tr><td>AuthServiceTests</td><td>5</td><td><b>doesNotAcceptHardcodedDemoCredentials</b>; <b>authenticatesAdminFromPersistedAccount</b>; campos; registro; BCrypt; migración</td></tr>
-<tr><td>MediaStorageServiceTests</td><td>2</td><td>PNG; MIME</td></tr>
-<tr><td>AdminAccountInitializerTests</td><td>2</td><td><b>crea admin BCrypt</b>; <b>preserva + ADMIN</b></td></tr>
-<tr><td>ExperienceServiceTests</td><td>2</td><td><b>orden</b>; <b>rechaza &gt;10 antes de subir</b></td></tr>
-<tr><td>DevutApplicationTests</td><td>2</td><td>@SpringBootTest @AutoConfigureMockMvc H2 + <b>flyway off</b> + admin blank; contextLoads; <b>rendersGalleryAndMoreButtonForExperiencesWithOverFiveImages</b></td></tr></table>
-<p class="small muted"><b>mvn clean test falla compilación.</b> Antes de estos cambios, 7 unitarias pasaron.</p></section>
+<h3><code>pending_registrations</code></h3>
+<table><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Restricción</th></tr>
+<tr><td><code>correo</code></td><td><code>varchar(254)</code></td><td>NO</td><td>PK <code>pending_registrations_pkey</code></td></tr>
+<tr><td><code>desafio</code></td><td><code>varchar(36)</code></td><td>NO</td><td>UK <code>pending_registrations_challenge_key</code></td></tr>
+<tr><td><code>nombre</code></td><td><code>varchar(255)</code></td><td>NO</td><td></td></tr>
+<tr><td><code>apellido</code></td><td><code>varchar(255)</code></td><td>NO</td><td></td></tr>
+<tr><td><code>hash_contrasena</code></td><td><code>varchar(60)</code></td><td>NO</td><td></td></tr>
+<tr><td><code>hash_codigo</code></td><td><code>varchar(60)</code></td><td>NO</td><td></td></tr>
+<tr><td><code>expira_en</code></td><td><code>timestamptz</code></td><td>NO</td><td></td></tr>
+<tr><td><code>enviado_en</code></td><td><code>timestamptz</code></td><td>NO</td><td></td></tr>
+<tr><td><code>inicio_ventana</code></td><td><code>timestamptz</code></td><td>NO</td><td></td></tr>
+<tr><td><code>envios</code></td><td><code>integer</code></td><td>NO</td><td></td></tr>
+<tr><td><code>intentos</code></td><td><code>integer</code></td><td>NO</td><td></td></tr></table>
 
-<section id="s15"><h2>15. Resumen visual</h2>
-<div class="callout ok"><b>✅ (si arreglas SecurityConfig):</b> Spring; Thymeleaf; JPA; Flyway; H2/PG/Neon/SQLServer; sesión; BCrypt; role; AdminAccountInitializer; eventos; comentarios; guardados; experiencias multi-imagen; galería; Cloudinary/disco; API; JS; tests.</div>
-<div class="callout"><b>⚠️:</b> dashboard pública; texto; placeholders; legacy image_url; no video; no Spring Security; EventForm no; event_id no FK; .env.</div>
-<div class="callout no"><b>🚧:</b> <b>SecurityConfig no compila</b>; SeguridadFiltro vacío; POST /admin/events no-op; admin edit/del no; WhatsApp/social/olvidé no; Event.imageUrl no; <code>mvn clean</code> no.</div></section>
+<h3>Notas de discrepancias</h3>
+<ul class="small">
+<li><code>experiences.url_imagen</code> es <code>varchar(255)</code> en la base <b>aunque la entidad declare <code>TEXT</code></b>; Hibernate no la migró con <code>ddl-auto=update</code>. Las imágenes nuevas usan <code>experience_images.url_imagen</code> (<code>text NOT NULL</code>).</li>
+<li><code>event_comments.evento_id</code> <b>no</b> tiene FK; <code>usuario_id</code> sí.</li>
+<li><code>pending_registrations</code> usa <code>timestamp with time zone</code>; el resto de <code>creado_en</code>/<code>guardado_en</code> usa <code>timestamp without time zone</code>.</li>
+<li>Los nombres de restricciones no cambiaron con V6 (UK de <code>users.correo</code>: <code>uk6dotkott2kjsp8vw4d0m25fb7</code>; UK de <code>user_events</code>: <code>uk80kr3p4p52i34u1mi2cc5lhcl</code>).</li>
+</ul></section>
 
-<section id="s16"><h2>16. Discrepancias honestas</h2><ol class="small">
-<li><b>🚧 mvn clean compile FALLA SecurityConfig.</b> no Spring Security web. stale target. 
-<li><b>no admin/123456.</b> role=ADMIN + AdminAccountInitializer. README obsoleto. 
-<li><b>README ddl-auto=none + no Flyway + .env.example.</b> código update + Flyway V2-4 + baseline. 
-<li><b>.env 12; ADMIN_*; DB_URL_UNPOOLED; CLOUDINARY_URL no leída; ADMIN_INITIAL_PASSWORD no.</b> 
-<li><b>experience_images + ExperienceImage + V2 + Hibernate FK + no repo + app sigue experiences.image_url + legacy.</b> 
-<li><b>multi-imagen ≤10 + images + max-request 51MB + max-file 5MB + rollback.</b> 
-<li><b>experiences.image_url varchar255 vs TEXT.</b> 
-<li><b>users.role + CHECK + V3 is_admin→V4.</b> 
-<li><b>Flyway DB_URL_UNPOOLED Neon.</b> 
-<li><b>POST /admin/events no-op + EventForm no + Event.imageUrl no + event_id no FK + findByCategory no.</b> 
-<li><b>no CSRF/Spring Security web + /dashboard pública + admin /login.</b> 
-<li><b>galería 5 + Ver más.</b> 
-<li><b>no app en marcha + no Cloudinary real + no H2+Flyway limpio; sí clean compile FAIL + Neon SOLO LECTURA.</b> 
-<li><b>no secretos/PII/hashes. .env. cookies.txt. .agents/skills-lock/.github/modernize.</b></ol></section>
+<section id="s9"><h2>9. Páginas y API</h2>
+<table><tr><th>Método y ruta</th><th>Qué hace</th></tr>
+<tr><td><code>GET /</code>, <code>GET /login</code></td><td>Muestra <code>auth.html</code>.</td></tr>
+<tr><td><code>POST /login</code></td><td>Autentica con <code>AuthService</code>, guarda sesión y redirige a <code>/admin</code> o <code>/home</code>.</td></tr>
+<tr><td><code>GET /home</code></td><td>Inicio con eventos.</td></tr>
+<tr><td><code>GET /events</code></td><td>Lista de eventos.</td></tr>
+<tr><td><code>GET /event/{id}</code></td><td>Detalle + comentarios + si el usuario lo tiene guardado.</td></tr>
+<tr><td><code>GET /experiencias</code></td><td>Primeras <b>10</b> experiencias + datos de paginación.</td></tr>
+<tr><td><code>GET /dashboard</code></td><td>Perfil, experiencias propias y eventos guardados.</td></tr>
+<tr><td><code>POST /profile</code></td><td>Actualiza nombre/apellido; no cambia email.</td></tr>
+<tr><td><code>POST /api/experiences</code></td><td>Crea experiencia con texto y hasta 10 medios.</td></tr>
+<tr><td><code>DELETE /api/experiences/{id}</code></td><td>Borra una experiencia propia.</td></tr>
+<tr><td><code>POST/DELETE /api/events/{id}/registration</code></td><td>Guarda/quita un evento.</td></tr>
+<tr><td><code>POST/DELETE /api/events/{id}/comments</code></td><td>Crea/borra comentarios propios.</td></tr>
+<tr><td><code>GET /logout</code></td><td>Invalida la sesión.</td></tr>
+<tr><td><code>GET /admin</code></td><td>Panel de administración (rol ADMIN).</td></tr>
+<tr><td><code>POST /admin/events</code></td><td><b>No-op:</b> redirige sin guardar.</td></tr></table>
+<h3>API de experiencias</h3>
+<p class="small"><code>GET /api/experiences?page=0&amp;size=10</code> — <b>requiere autenticación</b> (está bajo <code>/api/**</code>), a diferencia de la página pública <code>/experiencias</code>. <code>page</code> por defecto 0; <code>size</code> por defecto 10, válido entre 1 y 30. Devuelve <code>content</code>, <code>currentPage</code>, <code>totalPages</code>, <code>totalElements</code> y <code>hasNext</code>. Cada elemento incluye <code>id</code>, <code>author</code>, <code>content</code>, <code>images</code> (<code>imageUrl</code>, <code>mediaType</code>), <code>createdAt</code> y <code>canDelete</code>. Valores fuera de rango → 400.</p>
+<p class="small"><b>Registro:</b> <code>GET/POST /register</code>, <code>GET/POST /verify-email</code>, <code>POST /verify-email/resend</code>. <b>JWT:</b> <code>POST /api/auth/login</code> con JSON <code>{"correo":"...","password":"..."}</code>.</p></section>
 
-<section id="s17"><h2>17. Base de datos real verificada (Neon, solo lectura)</h2>
-<p class="small"><b>Neon PostgreSQL</b> <code>DB_URL</code>(pooled <code>-pooler</code>) + <code>DB_URL_UNPOOLED</code>(directo); base <code>DevUT</code>; psql17; <code>default_transaction_read_only=on</code>; <b>no host/usuario/clave/PII/hash; no escribir.</b></p>
-<ul class="small"><li><b>Flyway app + DB + flyway_schema_history.</b> <li><b>7 tablas; JPA 6.</b> <li><b>users=2 ADMIN1+USER1 BCrypt.</b> <li><b>events=4 seed.</b> <li><b>experiences=1; experience_images=0.</b> <li>comments=0; user_events=0. <li>schema + users_role_check + UNIQUE. <li><b>no app</b> (no compila + no mutar).</ul></section>
+<section id="s10"><h2>10. Experiencias, imágenes y frontend</h2>
+<div class="grid2"><div>
+<h3>Creación</h3>
+<ul class="small">
+<li><code>content</code> obligatorio, no vacío.</li>
+<li><code>media</code> opcional como <code>List&lt;MultipartFile&gt;</code>.</li>
+<li>Máximo <b>10 archivos</b>; máximo <b>5 MB</b> por archivo; petición máxima <b>51 MB</b>.</li>
+<li>Formatos: <b>JPG/JPEG, PNG, WEBP</b>; se validan MIME declarado y <b>magic bytes</b>.</li>
+<li>Se guarda en <b>Cloudinary</b> si hay credenciales; si no, en disco (<code>uploads/experiences</code> o <code>MEDIA_UPLOAD_DIR</code>).</li>
+<li>Cada archivo se registra en <code>experience_images</code> con URL, tipo, clave y posición.</li>
+<li>Si algo falla, se borran los archivos ya subidos y la transacción hace rollback.</li>
+<li>Borrar una experiencia propia elimina también sus archivos.</li>
+</ul>
+</div><div>
+<h3>Paginación actual</h3>
+<ul class="small">
+<li><code>/experiencias</code> renderiza solo la <b>primera página de 10</b>.</li>
+<li>El repositorio obtiene primero los <b>IDs</b> de la página y luego carga imágenes/autores solo de esos IDs (<code>findExperienceIds</code> + <code>findWithImagesAndAuthorByIdIn</code>), evitando traer todas las filas.</li>
+<li>“Cargar más experiencias” pide <code>page=1,2,...</code> a la API y añade las tarjetas.</li>
+<li><b>Limitación verificada:</b> <code>/experiencias</code> es público, pero <code>GET /api/experiences</code> exige autenticación. Un visitante anónimo ve las primeras 10 y el botón, pero al pulsarlo recibe <b>401</b>. Con sesión iniciada funciona.</li>
+<li>La paginación es <b>por offset</b> (<code>page</code>/<code>size</code>). Si se publican elementos mientras se navega, puede haber duplicados u omisiones; no se ha medido ese caso.</li>
+</ul>
+</div></div>
+<h3>Galería</h3>
+<p class="small">Se muestran <b>5 imágenes</b> y un botón “Ver más (+N)”, con modal y navegación por teclado. <code>fragments.html</code> contiene <code>experienceGallery</code> y <code>experienceGalleryModal</code>. El formulario usa <code>multiple</code> y previsualización local. Aunque la plantilla tiene una rama para <code>video/</code>, la carga solo acepta imágenes: los videos no se aceptan.</p></section>
 
-<section id="s18"><h2>18. Glosario</h2><p class="small">Spring Boot · Controller · Service · Repository · Entity · <b>UserRole</b> · DTO · Thymeleaf · JPA/Hibernate · JDBC · <b>Flyway</b> · H2/PG/<b>Neon</b>/SQLServer · BCrypt · HttpSession · JSESSIONID · Multipart · <b>multi-imagen</b> · @OneToMany · @EntityGraph · @Transactional · @PostConstruct · CommandLineRunner · <b>AdminAccountInitializer</b> · <b>experience_images</b> · Cloudinary · .env+spring-dotenv · <b>spring-security-crypto</b> · <b>(no) Spring Security web</b> · <b>SecurityConfig(roto)</b> · SeguridadFiltro.</p></section>
+<section id="s11"><h2>11. Rendimiento y concurrencia (medido en local)</h2>
+<div class="callout"><b>Informes completos:</b> <code>EVALUACION_RENDIMIENTO_CONCURRENCIA.md</code> (25/50/100 usuarios, H2 y PostgreSQL 17.9 temporal, lectura/escritura, CPU/memoria) y <code>EVALUACION_DEVUT.md</code> (funcional, recorridos y primera ronda).<br><br><b>Importante:</b> las mediciones se hicieron sobre una copia temporal <b>antes</b> de que el código actual incorporara la paginación de <code>/experiencias</code>. Las cifras de esa página describen el código anterior, no el actual; no se repitieron las cargas tras el cambio.</div>
 
-<p class="muted small" style="text-align:center;margin:24px 0">Actualizado tras re-leer código + consultar <b>Neon solo lectura</b>. <b>No contiene secretos.</b> <code>COMO_FUNCIONA_DEVUT.md</code>.</p>
+<h3>Hallazgos principales</h3>
+<ol class="small">
+<li><b>Carrera en <code>EventRegistrationService.add</code> (sigue en el código).</b> Hace “comprobar si existe” y luego “insertar”, sin capturar la violación de unicidad. Con 100 peticiones simultáneas del <b>mismo usuario/evento</b>: <b>6–9 % HTTP 500</b> (<code>duplicate key ... uk80kr3p4p52i34u1mi2cc5lhcl</code>). Con POST/DELETE alternados: <b>15,5–17,8 %</b> de 500. También se reprodujo en <b>H2 (2 %)</b>: es lógica de aplicación, no un fallo de PostgreSQL. Solución recomendada: <code>INSERT ... ON CONFLICT DO NOTHING</code> o capturar <code>DataIntegrityViolationException</code> y devolver idempotente; el <code>DELETE</code> también debería ser idempotente.</li>
+<li><b>Paginación.</b> Antes: <code>/experiencias</code> pasaba de <b>350 req/s (135 ms)</b> con 0 publicaciones a <b>13 req/s (3.412 ms)</b> con 100, en modo dev; en jar, de <b>432 a 81 req/s</b>. <code>/event/{id}</code> con 500 comentarios bajaba de <b>365 a 63 req/s</b>. El código actual ya pagina experiencias (10 + “Cargar más”), pero <b><code>/home</code>, <code>/events</code>, <code>/dashboard</code> y <code>/admin</code> siguen cargando todos los eventos</b> y el detalle sigue cargando todos los comentarios. <b>Verificado con 12 experiencias:</b> API página 0 = 10, página 1 = 2; HTML = 10 tarjetas + botón. No se volvió a medir throughput.</li>
+<li><b><code>spring.jpa.show-sql=true</code></b> (valor por defecto) <b>duplica la latencia de lectura</b> con el jar: <b>386 → 194 req/s</b> y <b>251 → 498 ms</b> a 100 concurrentes. Recomendación: <code>false</code> por defecto y <code>spring.thymeleaf.cache=true</code> en producción.</li>
+<li><b>Login:</b> BCrypt limita a <b>≈36–38 logins/s</b> por instancia; a 100 concurrentes la latencia sube a ≈2,5 s por cola. No hay rate limiting de login.</li>
+<li><b>H2 vs PostgreSQL:</b> resultados de lectura y errores de concurrencia muy parecidos. El cuello de botella es la <b>CPU de la aplicación/renderizado</b>, no el motor SQL (PostgreSQL &lt;1–8 % de un núcleo en lectura limpia).</li>
+<li><b>CPU/memoria:</b> con 100 concurrentes mixtos, la JVM usó ≈4–4,8 núcleos de 16 hilos, 360–506 MB de working set y ≈143 MB de heap sobre 200 MB. PostgreSQL temporal ≈290 MB y poco CPU.</li>
+</ol>
+<div class="callout no"><b>Límites de la evidencia:</b> una sola máquina, máximo 100 concurrentes, sin red real, sin Neon/Cloudinary/SMTP reales, sin k6/JMeter. No es una prueba de producción.</div></section>
+
+<section id="s12"><h2>12. Pruebas</h2>
+<p><span class="badge ok">28 tests · 0 fallos</span> <span class="badge ok">mvn test exit 0</span> Verificado el 5 dic 2026.</p>
+<table><tr><th>Clase</th><th>#</th><th>Cobertura principal</th></tr>
+<tr><td><code>AuthServiceTests</code></td><td>6</td><td>Login, admin persistido, validaciones, migración de contraseñas antiguas, no credenciales hardcodeadas.</td></tr>
+<tr><td><code>MediaStorageServiceTests</code></td><td>2</td><td>Validación/almacenamiento de medios.</td></tr>
+<tr><td><code>AdminAccountInitializerTests</code></td><td>2</td><td>Creación/actualización del administrador.</td></tr>
+<tr><td><code>ExperienceServiceTests</code></td><td>2</td><td>Creación/borrado de experiencias.</td></tr>
+<tr><td><code>DevutApplicationTests</code></td><td>6</td><td>Contexto, galería, JWT sin sesión, flag <code>isAdmin</code> falsificado, cambio de rol invalida JWT, login JWT inválido.</td></tr>
+<tr><td><code>RegistrationVerificationTests</code></td><td>6</td><td>Cuenta solo tras código, expiración/intentos, reenvío, rollback si falla el correo, <code>EmailPolicy</code>, CSRF web, email no modificable.</td></tr>
+<tr><td><code>UserDetailsServiceImplTests</code></td><td>2</td><td>Carga de usuarios y autoridades.</td></tr>
+<tr><td><code>VerificationMailSenderTests</code></td><td>2</td><td>Configuración y contenido del correo.</td></tr></table>
+<ul class="small">
+<li>Los tests usan H2 en memoria con <b><code>spring.flyway.enabled=false</code></b> y un <code>JWT_SECRET</code> de prueba.</li>
+<li>El envío de correo se simula con <code>@MockBean VerificationMailSender</code>.</li>
+<li><b>Smoke test manual adicional</b> (no forma parte de <code>mvn test</code>): jar con H2, 12 experiencias, API 10 + 2, login de formulario con <code>_csrf</code>, <code>/admin</code> con sesión y 401 de la API para anónimos.</li>
+<li><b>No</b> hay test automatizado de la carrera de <code>EventRegistrationService.add</code> ni de los límites de paginación; esos hallazgos vienen de las pruebas de carga.</li>
+</ul></section>
+
+<section id="s13"><h2>13. Cómo ejecutar</h2>
+<div class="grid2"><div>
+<h3>Con Neon + Cloudinary</h3>
+<pre><code># .env: DB_URL, DB_USERNAME, DB_PASSWORD,
+# DB_URL_UNPOOLED, JWT_SECRET (>=32 bytes),
+# claves de Cloudinary y ADMIN_* si aplica
+mvn spring-boot:run</code></pre>
+<p class="small">Abrir <code>http://localhost:8080</code>. Si la base está vacía, <code>ADMIN_INITIAL_PASSWORD</code> es obligatoria para crear el administrador.</p>
+</div><div>
+<h3>Con H2 local (sin tocar Neon)</h3>
+<pre><code>$env:SPRING_FLYWAY_ENABLED="false"
+$env:JWT_SECRET="una-clave-de-al-menos-32-bytes-para-desarrollo"
+mvn spring-boot:run</code></pre>
+<p class="small">Hibernate crea el esquema (<code>ddl-auto=update</code>). Si no se configuran <code>ADMIN_*</code>, el inicializador no crea administrador. Para el registro hace falta SMTP.</p>
+</div></div>
+<h3>Jar empaquetado</h3>
+<pre><code>mvn clean package
+java -jar target/devut-0.0.1-SNAPSHOT.jar</code></pre>
+<h3>SMTP para el registro</h3>
+<pre><code>MAIL_ENABLED=true
+MAIL_FROM=remitente@dominio-valido.com
+MAIL_HOST=smtp.proveedor.com
+MAIL_PORT=587
+MAIL_USERNAME=...
+MAIL_PASSWORD=...
+MAIL_SMTP_AUTH=true
+MAIL_STARTTLS=true</code></pre>
+<p class="small">Sin esas variables, <code>MAIL_ENABLED</code> es <code>false</code> y el registro no puede completarse.</p>
+<div class="callout ok"><b>Producción (recomendaciones, no aplicadas):</b> <code>spring.jpa.show-sql=false</code>; <code>spring.thymeleaf.cache=true</code>; dimensionar Hikari y considerar <code>open-in-view=false</code>; corregir la carrera de asistencia; paginar comentarios/eventos; límite de registro compartido si hay varias réplicas.</div></section>
+
+<section id="s14"><h2>14. Limitaciones y discrepancias honestas</h2>
+<ol class="small">
+<li><b>Flyway no crea una base desde cero:</b> V3/V4/V6 dependen del esquema previo. En Neon funciona porque el historial ya existía; en H2 local hay que desactivar Flyway.</li>
+<li><b>Registro E2E no verificado sin SMTP:</b> no hay <code>MAIL_*</code> en <code>.env</code>; los tests simulan el correo. No se afirma que el envío real funcione con un proveedor concreto.</li>
+<li><b>Neon solo se consultó en lectura</b>; no se probaron escrituras, pooling real ni latencia de red. Cloudinary y SMTP reales tampoco se probaron.</li>
+<li><b>La gestión de eventos del admin no persiste:</b> <code>POST /admin/events</code> es un no-op y no hay crear/editar/borrar eventos.</li>
+<li><b>Carrera de asistencia:</b> doble clic o dos pestañas pueden devolver HTTP 500 aunque el guardado se haya completado (o no). Sigue sin corregir.</li>
+<li><b>Paginación parcial:</b> experiencias sí; comentarios, <code>/home</code>, <code>/events</code>, <code>/dashboard</code> y <code>/admin</code> no.</li>
+<li><b>“Cargar más” falla para visitantes anónimos:</b> <code>/experiencias</code> es público, pero <code>GET /api/experiences</code> está bajo <code>/api/**</code> y exige autenticación (401 verificado). Con sesión funciona.</li>
+<li><b><code>GET /logout</code></b> no está protegido por CSRF.</li>
+<li><b>No hay rate limiting de login</b>; el de registro es por instancia.</li>
+<li><b>El email no se puede cambiar</b> desde el perfil; no hay flujo de verificación para cambio de email.</li>
+<li><b>No hay <code>emailVerified</code> persistido:</b> las cuentas antiguas no se verifican retroactivamente.</li>
+<li><b><code>experiences.url_imagen</code></b> es legado (<code>varchar(255)</code>), mientras las imágenes nuevas usan <code>experience_images</code> (TEXT).</li>
+<li><b>El README está desactualizado</b> en varios puntos: menciona <code>admin/123456</code>, <code>ddl-auto=none</code> y que no hay Flyway, cuando el código actual usa <code>ADMIN_*</code>, <code>ddl-auto=update</code> y Flyway V2–V6.</li>
+<li><b>Las cifras de rendimiento</b> son locales y anteriores a la paginación de experiencias; no deben presentarse como capacidad de producción.</li>
+</ol></section>
+
+<section id="s15"><h2>15. Glosario breve</h2>
+<div class="cards">
+<div class="card"><b>Spring Boot / Tomcat</b><br><span class="muted">Aplicación y servidor embebido.</span></div>
+<div class="card"><b>Thymeleaf</b><br><span class="muted">Plantillas HTML del servidor.</span></div>
+<div class="card"><b>JPA/Hibernate</b><br><span class="muted">Mapeo objeto-relacional.</span></div>
+<div class="card"><b>Flyway</b><br><span class="muted">Control de versiones del esquema SQL.</span></div>
+<div class="card"><b>BCrypt</b><br><span class="muted">Hash lento de contraseñas.</span></div>
+<div class="card"><b>JWT HS256</b><br><span class="muted">Token firmado con secreto compartido.</span></div>
+<div class="card"><b>CSRF</b><br><span class="muted">Protección contra peticiones cruzadas; cookie <code>XSRF-TOKEN</code> + cabecera/campo.</span></div>
+<div class="card"><b>ROLE_USER / ROLE_ADMIN</b><br><span class="muted">Autoridades de Spring Security.</span></div>
+<div class="card"><b>PendingRegistration</b><br><span class="muted">Solicitud temporal antes de crear la cuenta.</span></div>
+<div class="card"><b>experience_images</b><br><span class="muted">Tabla de imágenes múltiples por experiencia.</span></div>
+<div class="card"><b>@EntityGraph</b><br><span class="muted">Carga anticipada de relaciones para evitar N+1.</span></div>
+<div class="card"><b>Neon</b><br><span class="muted">PostgreSQL gestionado usado por la aplicación.</span></div>
+</div></section>
+
+<p class="muted small" style="text-align:center;margin:24px 0">Documento actualizado con el código y la base actuales. <b>No contiene secretos.</b> Versión Markdown: <code>COMO_FUNCIONA_DEVUT.md</code>. Informes: <code>EVALUACION_DEVUT.md</code> y <code>EVALUACION_RENDIMIENTO_CONCURRENCIA.md</code>.</p>
 </div></body></html>
