@@ -12,10 +12,6 @@ mvn spring-boot:run
 
 Abrir `http://localhost:8080`. Acceso administrativo de prueba: `admin` / `123456`.
 
-## Azure SQL
-
-Completar las variables de `.env.example`, cargar el archivo de variables en el entorno y configurar las propiedades SQL Server. Las migraciones de esquema están deshabilitadas (`ddl-auto=none`). No se crean tablas ni datos automáticamente.
-
 ## Registro con verificación de correo
 
 Los registros nuevos requieren confirmar un código de 6 dígitos antes de crear la cuenta. Se admiten direcciones válidas de Gmail, Outlook, Hotmail, instituciones y empresas. El código vence en 10 minutos, admite 5 intentos y se puede reenviar después de 60 segundos, hasta 5 envíos por correo y hora. Cada reenvío invalida el código anterior. Hay un límite adicional de 10 solicitudes de envío por IP y hora por instancia; para varias réplicas se necesita un límite compartido en el proxy/gateway. La dirección se obtiene del cliente conectado, no de cabeceras proporcionadas por el navegador.
