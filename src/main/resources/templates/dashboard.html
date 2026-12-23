@@ -46,8 +46,20 @@
                 th:each="event, i : ${events}"
                 th:if="${i.index < 2}"
               >
-                <div class="image-placeholder">
-                  <span class="placeholder-glow"></span>
+                <div
+                  class="image-placeholder"
+                  th:style="'--placeholder-accent:'+${event.accent}"
+                >
+                  <img
+                    class="event-cover"
+                    th:if="${!#strings.isEmpty(event.imageUrl)}"
+                    th:src="${event.imageUrl}"
+                    th:alt="${event.title}"
+                  />
+                  <span
+                    class="placeholder-glow"
+                    th:unless="${!#strings.isEmpty(event.imageUrl)}"
+                  ></span>
                 </div>
                 <div class="event-card-body">
                   <span class="tag" th:text="${event.category}"></span>

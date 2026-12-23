@@ -18,16 +18,23 @@
             class="image-placeholder detail-image"
             th:style="'--placeholder-accent:'+${event.accent}"
           >
-            <span class="placeholder-glow"></span
-            ><span>Imagen principal del evento</span>
+            <img
+              class="event-cover"
+              th:if="${!#strings.isEmpty(event.imageUrl)}"
+              th:src="${event.imageUrl}"
+              th:alt="${event.title}"
+            />
+            <th:block th:unless="${!#strings.isEmpty(event.imageUrl)}">
+              <span class="placeholder-glow"></span>
+              <span>Imagen principal del evento</span>
+            </th:block>
           </div>
           <span class="tag" th:text="${event.category}"></span>
           <h1 th:text="${event.title}"></h1>
-          <p class="detail-lead">
-            Una noche para descubrir cómo equipos de Lima están llevando la
-            inteligencia artificial del prototipo a productos que generan valor
-            real.
-          </p>
+          <p
+            class="detail-lead"
+            th:text="${event.description ?: 'Revisa todos los detalles en la página del evento.'}"
+          ></p>
           <div class="info-grid">
             <div class="info-item">
               <span>◷</span>
@@ -50,22 +57,21 @@
               <div>
                 <small>UBICACIÓN</small
                 ><strong th:text="${event.place}"></strong>
-                <p>Jr. Medrano Silva 165, Lima</p>
               </div>
             </div>
           </div>
-          <div class="map-placeholder">
+          <div class="map-placeholder" th:if="${event.place != 'VIRTUAL'}">
             <div class="map-lines"></div>
             <span>⌖</span><strong th:text="${event.place}"></strong
-            ><small>Mapa referencial</small>
+            ><small>Ubicación del evento</small>
           </div>
           <section class="organizer">
             <h2>Organizado por</h2>
             <div>
               <span class="org-logo">▦</span>
               <div>
-                <strong>Data Community Perú</strong>
-                <p>Comunidad de datos e inteligencia artificial</p>
+                <strong th:text="${event.organizer ?: 'Por confirmar'}"></strong>
+                <p>Organizador del evento</p>
               </div>
             </div>
           </section>
@@ -79,6 +85,9 @@
           <button class="btn btn-primary btn-wide" id="saveEventButton" data-save-event
                   type="button" th:attr="data-event-id=${event.id},data-saved=${eventSaved}">
             <span th:text="${eventSaved ? 'Quitar de mis eventos' : 'Guardar en mis eventos →'}">Guardar en mis eventos →</span>
+          </button>
+          <button class="btn btn-secondary btn-wide register-event-button" type="button">
+            Registrarme
           </button>
           <div class="action-divider"></div>
           <div class="whatsapp-highlight">

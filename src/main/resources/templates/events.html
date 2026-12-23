@@ -57,6 +57,12 @@
             th:style="'--placeholder-accent:'+${event.accent}"
           >
             <span class="placeholder-glow"></span>
+            <img
+              class="event-cover"
+              th:if="${!#strings.isEmpty(event.imageUrl)}"
+              th:src="${event.imageUrl}"
+              th:alt="${event.title}"
+            />
           </div>
           <div class="event-card-body">
             <span class="tag" th:text="${event.category}"></span>

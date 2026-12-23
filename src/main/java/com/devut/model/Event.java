@@ -1,5 +1,7 @@
 package com.devut.model;
 
+import java.time.OffsetDateTime;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -23,12 +25,22 @@ public class Event {
     private String time;
     @Column(name = "lugar")
     private String place;
+    @Column(name = "organizador", length = 255)
+    private String organizer;
     @Column(name = "descripcion", length = 2000)
     private String description;
     @Column(name = "acento")
     private String accent;
     @Column(name = "url_imagen")
     private String imageUrl;
+    @Column(name = "url_registro", length = 500)
+    private String registrationUrl;
+    @Column(name = "fuente", length = 20)
+    private String source;
+    @Column(name = "id_externo")
+    private String externalId;
+    @Column(name = "inicio")
+    private OffsetDateTime startsAt;
 
     public Long getId() { 
         return id; 
@@ -67,6 +79,14 @@ public class Event {
     public void setPlace(String place) { 
         this.place = place; 
     }
+    public String getOrganizer() {
+        return organizer;
+    }
+
+    public void setOrganizer(String organizer) {
+        this.organizer = organizer;
+    }
+
     public String getDescription() { 
         return description; 
     }
@@ -89,5 +109,37 @@ public class Event {
     
     public void setImageUrl(String imageUrl) { 
         this.imageUrl = imageUrl; 
+    }
+
+    public String getRegistrationUrl() {
+        return registrationUrl;
+    }
+
+    public void setRegistrationUrl(String registrationUrl) {
+        this.registrationUrl = registrationUrl;
+    }
+
+    public String getSource() {
+        return source;
+    }
+
+    public void setSource(String source) {
+        this.source = source;
+    }
+
+    public String getExternalId() {
+        return externalId;
+    }
+
+    public void setExternalId(String externalId) {
+        this.externalId = externalId;
+    }
+
+    public OffsetDateTime getStartsAt() {
+        return startsAt;
+    }
+
+    public void setStartsAt(OffsetDateTime startsAt) {
+        this.startsAt = startsAt;
     }
 }

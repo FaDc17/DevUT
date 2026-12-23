@@ -155,7 +155,14 @@
                         <div
                           class="image-placeholder"
                           th:style="'--placeholder-accent:'+${event.accent}"
-                        ></div>
+                        >
+                          <img
+                            class="event-cover"
+                            th:if="${!#strings.isEmpty(event.imageUrl)}"
+                            th:src="${event.imageUrl}"
+                            th:alt="${event.title}"
+                          />
+                        </div>
                         <strong th:text="${event.title}"></strong>
                       </div>
                     </td>

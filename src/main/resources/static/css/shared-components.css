@@ -1,0 +1,47 @@
+.avatar {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #aec0cb;
+  background: #1b3040;
+  border: 1px solid #2a4355;
+  overflow: hidden;
+  font-size: 0;
+  text-indent: -9999px;
+}
+.avatar::before {
+  content: "";
+  width: 52%;
+  height: 52%;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M20 21a8 8 0 0 0-16 0'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/g%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+.form-error {
+  color: #ff9d68;
+  background: rgba(255, 107, 24, 0.1);
+  border: 1px solid rgba(255, 107, 24, 0.25);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+.avatar-sm {
+  width: 30px;
+  height: 30px;
+}
+.avatar-md {
+  width: 40px;
+  height: 40px;
+}
+.avatar-lg {
+  width: 76px;
+  height: 76px;
+}
+.avatar svg {
+  width: 52%;
+}
+.mobile-action {
+  display: none;
+}
