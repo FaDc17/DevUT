@@ -20,29 +20,30 @@
         </p>
       </div>
       <!-- FILTROS -->
-      <div class="filters">
+      <form class="filters" id="eventFilters" method="get" th:action="@{/events}">
         <label class="search-box"
-          ><input id="eventSearch" placeholder="Buscar por nombre..." /></label
+          ><input id="eventSearch" name="search" placeholder="Buscar por nombre..."
+            th:value="${searchTerm}" /></label
         ><label class="select-box"
-          ><select id="categoryFilter">
-            <option>Todas las categorías</option>
-            <option>Ingeniería de software</option>
-            <option>Datos e IA</option>
-            <option>Nube y DevOps</option>
-            <option>Ciberseguridad</option>
-            <option>Desarrollo web y móvil</option>
-            <option>Emprendimiento y startups</option>
-            <option>Medicina y salud</option>
-            <option>Arquitectura y diseño</option>
-            <option>Negocios y finanzas</option>
-            <option>Networking y comunidad</option>
+          ><select id="categoryFilter" name="category">
+            <option value="" th:selected="${selectedCategory == null}">Todas las categorías</option>
+            <option value="Ingeniería de software" th:selected="${selectedCategory == 'Ingeniería de software'}">Ingeniería de software</option>
+            <option value="Datos e IA" th:selected="${selectedCategory == 'Datos e IA'}">Datos e IA</option>
+            <option value="Nube y DevOps" th:selected="${selectedCategory == 'Nube y DevOps'}">Nube y DevOps</option>
+            <option value="Ciberseguridad" th:selected="${selectedCategory == 'Ciberseguridad'}">Ciberseguridad</option>
+            <option value="Desarrollo web y móvil" th:selected="${selectedCategory == 'Desarrollo web y móvil'}">Desarrollo web y móvil</option>
+            <option value="Emprendimiento y startups" th:selected="${selectedCategory == 'Emprendimiento y startups'}">Emprendimiento y startups</option>
+            <option value="Medicina y salud" th:selected="${selectedCategory == 'Medicina y salud'}">Medicina y salud</option>
+            <option value="Arquitectura y diseño" th:selected="${selectedCategory == 'Arquitectura y diseño'}">Arquitectura y diseño</option>
+            <option value="Negocios y finanzas" th:selected="${selectedCategory == 'Negocios y finanzas'}">Negocios y finanzas</option>
+            <option value="Networking y comunidad" th:selected="${selectedCategory == 'Networking y comunidad'}">Networking y comunidad</option>
           </select></label
         >
-      </div>
+      </form>
       <!-- LISTADO DE EVENTOS -->
       <div class="result-count">
         <strong id="resultCount"
-          ><span th:text="${#lists.size(events)}"></span> eventos</strong
+          ><span th:text="${eventsPage.totalElements}"></span> eventos</strong
         ><span>en Lima, Perú</span>
       </div>
       <div class="event-list" id="eventList">
@@ -69,10 +70,14 @@
             <h3 th:text="${event.title}"></h3>
             <div
               class="event-meta"
-              th:text="${event.date + ' · ' + event.time}"
+              th:if="${!#strings.isEmpty(event.date) or !#strings.isEmpty(event.time)}"
+              th:text="${(event.date ?: '') + (!#strings.isEmpty(event.date) and !#strings.isEmpty(event.time) ? ' · ' : '') + (event.time ?: '')}"
             ></div>
-            <div class="event-meta" th:text="${event.place}"></div>
-            <p th:text="${event.description}"></p>
+            <div class="event-meta" th:if="${!#strings.isEmpty(event.place)}"
+              th:text="${event.place}"></div>
+            <p class="event-card-summary"
+              th:if="${eventSummaries[event.id] != null}"
+              th:text="${eventSummaries[event.id]}"></p>
             <div class="card-actions">
               <a
                 class="btn btn-primary"
@@ -83,6 +88,27 @@
           </div>
         </article>
       </div>
+      <nav class="event-pagination" aria-label="Paginación de eventos"
+        th:if="${eventsPage.totalPages > 1}">
+        <a class="event-page-link event-page-direction"
+          th:if="${eventsPage.hasPrevious()}"
+          th:href="@{/events(page=${eventsPage.number - 1}, search=${searchTerm}, category=${selectedCategory})}"
+          aria-label="Página anterior">‹</a>
+        <span class="event-page-link event-page-direction is-disabled"
+          th:unless="${eventsPage.hasPrevious()}" aria-hidden="true">‹</span>
+        <a class="event-page-link"
+          th:each="pageNumber : ${#numbers.sequence(0, eventsPage.totalPages - 1)}"
+          th:href="@{/events(page=${pageNumber}, search=${searchTerm}, category=${selectedCategory})}"
+          th:text="${pageNumber + 1}"
+          th:classappend="${pageNumber == eventsPage.number} ? ' is-current'"
+          th:attr="aria-current=${pageNumber == eventsPage.number} ? 'page' : null"></a>
+        <a class="event-page-link event-page-direction"
+          th:if="${eventsPage.hasNext()}"
+          th:href="@{/events(page=${eventsPage.number + 1}, search=${searchTerm}, category=${selectedCategory})}"
+          aria-label="Página siguiente">›</a>
+        <span class="event-page-link event-page-direction is-disabled"
+          th:unless="${eventsPage.hasNext()}" aria-hidden="true">›</span>
+      </nav>
     </main>
     <!-- FOOTER -->
     <footer th:replace="~{fragments :: footer}"></footer>

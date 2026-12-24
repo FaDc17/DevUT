@@ -126,22 +126,15 @@ document.addEventListener('DOMContentLoaded', () => {
     return gallery;
   };
 
+  const eventFilters = document.getElementById('eventFilters');
   const search = document.getElementById('eventSearch');
   const category = document.getElementById('categoryFilter');
-  const filterEvents = () => {
-    const cards = [...document.querySelectorAll('#eventList .event-card')];
-    let visible = 0;
-    cards.forEach(card => {
-      const matchesSearch = (card.dataset.title || '').toLowerCase().includes((search?.value || '').toLowerCase());
-      const matchesCategory = !category || category.value === 'Todas las categorías' || card.dataset.category === category.value;
-      card.hidden = !(matchesSearch && matchesCategory);
-      if (!card.hidden) visible++;
-    });
-    const count = document.getElementById('resultCount');
-    if (count) count.firstChild.textContent = visible + ' eventos';
-  };
-  search?.addEventListener('input', filterEvents);
-  category?.addEventListener('change', filterEvents);
+  let searchTimeout;
+  search?.addEventListener('input', () => {
+    window.clearTimeout(searchTimeout);
+    searchTimeout = window.setTimeout(() => eventFilters?.submit(), 300);
+  });
+  category?.addEventListener('change', () => eventFilters?.submit());
 
   const createPostElement = (post, removable = true) => {
     const article = document.createElement('article');

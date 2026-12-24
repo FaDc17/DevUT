@@ -238,6 +238,31 @@
   .detail-lead {
     font-size: 13px;
   }
+  .event-editorial {
+    margin: 24px 0 28px;
+  }
+  .editorial-summary {
+    padding: 18px;
+  }
+  .editorial-summary p {
+    font-size: 19px;
+  }
+  .editorial-card h3 {
+    font-size: 15px;
+  }
+  .editorial-card p,
+  .editorial-card li {
+    font-size: 14px;
+  }
+  .editorial-tag {
+    font-size: 11px;
+  }
+  .editorial-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .editorial-reason {
+    grid-column: auto;
+  }
   .info-grid {
     grid-template-columns: 1fr;
   }
@@ -290,6 +315,13 @@
     background: rgba(8, 19, 29, 0.96);
     border-top: 1px solid var(--line);
     backdrop-filter: blur(15px);
+  }
+  .mobile-action .btn {
+    min-width: 0;
+    justify-content: center;
+    padding-inline: 9px;
+    white-space: nowrap;
+    font-size: 11px;
   }
   .auth-page {
     padding: 0;

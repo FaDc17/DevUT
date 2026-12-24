@@ -3,25 +3,35 @@ package com.devut.controller;
 import com.devut.dto.LoginResult;
 import com.devut.model.Event;
 import com.devut.model.EventComment;
+import com.devut.model.EventEnrichment;
 import com.devut.model.Experience;
 import com.devut.model.ExperienceImage;
 import com.devut.model.User;
 import com.devut.model.UserRole;
 import com.devut.repository.EventCommentRepository;
+import com.devut.repository.EventEnrichmentRepository;
 import com.devut.service.AuthService;
 import com.devut.service.EventRegistrationService;
 import com.devut.service.EventService;
 import com.devut.service.ExperienceService;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.jsoup.Jsoup;
 import jakarta.servlet.http.HttpSession;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -42,20 +52,31 @@ import com.devut.service.EventCommentService;
 @Controller
 public class PageController {
     private static final Logger log = LoggerFactory.getLogger(PageController.class);
+    private static final Pattern REGISTRATION_PROMPT = Pattern.compile(
+            "(?iu)^(?:inscr[ií]bete|reg[ií]strate|register|sign up)\\b[^.!?]*[.!?]?\\s*");
+    private static final int EVENT_SUMMARY_MAX_LENGTH = 200;
     private final EventService events;
     private final AuthService authService;
     private final ExperienceService experiences;
     private final EventRegistrationService registrations;
     private final EventCommentService eventCommentService;
+    private final EventEnrichmentRepository enrichments;
+    private final ObjectMapper objectMapper;
 
-
-    public PageController(EventService events, EventCommentService eventCommentService,AuthService authService, ExperienceService experiences,
-                           EventRegistrationService registrations) {
+    public PageController(EventService events,
+                          EventCommentService eventCommentService,
+                          AuthService authService,
+                          ExperienceService experiences,
+                          EventRegistrationService registrations,
+                          EventEnrichmentRepository enrichments,
+                          ObjectMapper objectMapper) {
         this.events = events;
         this.authService = authService;
         this.experiences = experiences;
         this.registrations = registrations;
         this.eventCommentService = eventCommentService;
+        this.enrichments = enrichments;
+        this.objectMapper = objectMapper;
     }
 
     private void addEvents(Model model) {
@@ -107,7 +128,65 @@ public class PageController {
     public String home(Model model) { addEvents(model); return "home"; }
 
     @GetMapping("/events")
-    public String eventList(Model model) { addEvents(model); return "events"; }
+    public String eventList(@RequestParam(defaultValue = "0") int page,
+                            @RequestParam(required = false) String search,
+                            @RequestParam(required = false) String category,
+                            Model model) {
+        int pageNumber = Math.max(0, page);
+        String searchTerm = search == null || search.isBlank() ? null : search.trim();
+        String selectedCategory = category == null || category.isBlank()
+                || "Todas las categorías".equals(category) ? null : category;
+        PageRequest pageRequest = PageRequest.of(
+                pageNumber, 10, Sort.by(Sort.Direction.ASC, "id"));
+        Page<Event> eventPage = events.search(searchTerm, selectedCategory, pageRequest);
+        if (eventPage.getTotalPages() > 0 && pageNumber >= eventPage.getTotalPages()) {
+            pageNumber = eventPage.getTotalPages() - 1;
+            eventPage = events.search(searchTerm, selectedCategory, PageRequest.of(
+                    pageNumber, 10, Sort.by(Sort.Direction.ASC, "id")));
+        }
+        List<Long> eventIds = eventPage.getContent().stream().map(Event::getId).toList();
+        Map<Long, String> eventSummaries = new HashMap<>();
+        if (!eventIds.isEmpty()) {
+            for (EventEnrichment ficha : enrichments.findByEvent_IdInAndStatus(
+                    eventIds, EventEnrichment.Status.GENERADA)) {
+                Object summary = parseFichaBlocks(ficha).get("resumen");
+                if (summary instanceof String text && !text.isBlank()) {
+                    eventSummaries.put(ficha.getEventId(), text);
+                }
+            }
+        }
+        for (Event event : eventPage.getContent()) {
+            if (!eventSummaries.containsKey(event.getId())) {
+                String summary = shortEventSummary(event.getDescription());
+                if (summary != null) eventSummaries.put(event.getId(), summary);
+            }
+        }
+        model.addAttribute("events", eventPage.getContent());
+        model.addAttribute("eventsPage", eventPage);
+        model.addAttribute("eventSummaries", eventSummaries);
+        model.addAttribute("searchTerm", search == null ? "" : search);
+        model.addAttribute("selectedCategory", selectedCategory);
+        return "events";
+    }
+
+    private String shortEventSummary(String description) {
+        if (description == null || description.isBlank()) return null;
+        String text = Jsoup.parseBodyFragment(description).text().replaceAll("\\s+", " ").trim();
+        text = REGISTRATION_PROMPT.matcher(text).replaceFirst("").trim();
+        if (text.isBlank()) return null;
+        if (text.length() <= EVENT_SUMMARY_MAX_LENGTH) return text;
+
+        int sentenceEnd = Math.max(
+                text.lastIndexOf(". ", EVENT_SUMMARY_MAX_LENGTH),
+                Math.max(text.lastIndexOf("! ", EVENT_SUMMARY_MAX_LENGTH),
+                        text.lastIndexOf("? ", EVENT_SUMMARY_MAX_LENGTH)));
+        if (sentenceEnd >= EVENT_SUMMARY_MAX_LENGTH / 2) {
+            return text.substring(0, sentenceEnd + 1).trim();
+        }
+        int wordEnd = text.lastIndexOf(' ', EVENT_SUMMARY_MAX_LENGTH);
+        if (wordEnd < EVENT_SUMMARY_MAX_LENGTH / 2) wordEnd = EVENT_SUMMARY_MAX_LENGTH;
+        return text.substring(0, wordEnd).trim() + "…";
+    }
 
     @GetMapping("/event/{id}")
     public String eventDetail(@PathVariable Long id,
@@ -117,6 +196,21 @@ public class PageController {
         Event event = events.findById(id);
         if (event == null) return "redirect:/events";
         model.addAttribute("event", event);
+        EventEnrichment ficha = enrichments.findByEvent_Id(id).orElse(null);
+        Map<String, Object> fichaBlocks = ficha != null
+                && ficha.getStatus() == EventEnrichment.Status.GENERADA
+                ? parseFichaBlocks(ficha)
+                : Map.of();
+        Object summary = fichaBlocks.get("resumen");
+        boolean fichaGenerada = summary instanceof String text && !text.isBlank();
+        model.addAttribute("fichaGenerada", fichaGenerada);
+        model.addAttribute("fichaBlocks", fichaBlocks);
+        model.addAttribute("fichaTipoEvento", fichaGenerada ? ficha.getEventType() : null);
+        String organizerRegistrationUrl = event.getOrganizerRegistrationUrl();
+        model.addAttribute("registrationUrl",
+                organizerRegistrationUrl == null || organizerRegistrationUrl.isBlank()
+                        ? event.getRegistrationUrl()
+                        : organizerRegistrationUrl);
         User user = currentUser(session);
         Page<EventComment> commentsPage = eventCommentService.findByEventId(id, Math.max(0, commentPage), 10);
         model.addAttribute("comments", commentsPage.getContent());
@@ -124,6 +218,49 @@ public class PageController {
         model.addAttribute("eventSaved", user != null && registrations.isSaved(user.getId(), id));
         model.addAttribute("currentUserId", user == null ? null : user.getId());
         return "event-detail";
+    }
+
+    private Map<String, Object> parseFichaBlocks(EventEnrichment ficha) {
+        if (ficha.getBlocksJson() == null || ficha.getBlocksJson().isBlank()) {
+            return Map.of();
+        }
+        try {
+            Map<String, Object> rawBlocks = objectMapper.readValue(
+                    ficha.getBlocksJson(), new TypeReference<>() {});
+            if (rawBlocks == null) return Map.of();
+
+            Map<String, Object> visibleBlocks = new HashMap<>();
+            copyTextBlock(rawBlocks, visibleBlocks, "resumen");
+            copyTextBlock(rawBlocks, visibleBlocks, "dirigidoA");
+            copyTextBlock(rawBlocks, visibleBlocks, "porQueParticipar");
+            copyListBlock(rawBlocks, visibleBlocks, "aprenderas");
+            copyListBlock(rawBlocks, visibleBlocks, "tecnologias");
+            copyListBlock(rawBlocks, visibleBlocks, "requisitos");
+            copyListBlock(rawBlocks, visibleBlocks, "veSi");
+            return visibleBlocks;
+        } catch (JsonProcessingException e) {
+            log.warn("La ficha guardada para el evento {} no contiene JSON válido", ficha.getEventId(), e);
+            return Map.of();
+        }
+    }
+
+    private void copyTextBlock(Map<String, Object> source,
+                               Map<String, Object> target,
+                               String name) {
+        Object value = source.get(name);
+        if (value instanceof String text && !text.isBlank()) target.put(name, text.trim());
+    }
+
+    private void copyListBlock(Map<String, Object> source,
+                               Map<String, Object> target,
+                               String name) {
+        Object value = source.get(name);
+        if (!(value instanceof List<?> items)) return;
+        List<String> visibleItems = new ArrayList<>();
+        for (Object item : items) {
+            if (item instanceof String text && !text.isBlank()) visibleItems.add(text.trim());
+        }
+        if (!visibleItems.isEmpty()) target.put(name, visibleItems);
     }
 
     @GetMapping("/experiencias")

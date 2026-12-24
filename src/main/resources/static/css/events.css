@@ -116,6 +116,12 @@
   max-width: 630px;
   font-size: 13px;
 }
+.event-card-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
 .event-horizontal .card-actions {
   position: absolute;
   right: 30px;
@@ -141,4 +147,44 @@
 .empty-state p {
   font-size: 12px;
   margin-top: 6px;
+}
+.event-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 32px;
+}
+.event-page-link {
+  display: inline-grid;
+  min-width: 40px;
+  height: 40px;
+  place-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: #dce6ec;
+  background: var(--surface);
+  font-size: 14px;
+  text-decoration: none;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+.event-page-link:hover {
+  border-color: var(--orange);
+  color: white;
+}
+.event-page-link.is-current {
+  border-color: var(--orange);
+  color: #08131d;
+  background: var(--orange);
+  font-weight: 700;
+}
+.event-page-direction {
+  font-size: 22px;
+  line-height: 1;
+}
+.event-page-link.is-disabled {
+  color: #637582;
+  cursor: default;
 }

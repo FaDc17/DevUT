@@ -1,22 +1,30 @@
 package com.devut.service;
 
 import com.devut.model.Event;
+import com.devut.model.LumaImportCheckpoint;
 import com.devut.repository.EventRepository;
+import com.devut.repository.LumaImportCheckpointRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
+import java.net.HttpURLConnection;
 import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -45,32 +53,102 @@ public class LumaImportService {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final EventRepository repository;
+    private final EnrichmentQueueService enrichmentQueue;
+    private final ExternalDetailService externalDetails;
+    private final LumaImportCheckpointRepository checkpoints;
     private final String feedUrl;
 
     public LumaImportService(EventRepository repository,
+                            EnrichmentQueueService enrichmentQueue,
+                            ExternalDetailService externalDetails,
+                            LumaImportCheckpointRepository checkpoints,
                             @Value("${devut.import.luma-url}") String feedUrl) {
         this.repository = repository;
+        this.enrichmentQueue = enrichmentQueue;
+        this.externalDetails = externalDetails;
+        this.checkpoints = checkpoints;
         this.feedUrl = feedUrl;
     }
 
     @Scheduled(initialDelay = 10_000, fixedDelay = 86_400_000)
     public void importar() {
+        HttpURLConnection conexion = null;
         try {
-            URLConnection conexion = URI.create(feedUrl).toURL().openConnection();
-            conexion.setConnectTimeout(10_000);
-            conexion.setReadTimeout(20_000);
-
-            try (InputStream datos = conexion.getInputStream()) {
-                Calendar calendario = new CalendarBuilder().build(datos);
-                List<VEvent> eventos = calendario.getComponents(Component.VEVENT);
-                int total = 0;
-                for (VEvent evento : eventos) {
-                    if (guardar(evento)) total++;
-                }
-                log.info("Luma: {} eventos importados o actualizados", total);
+            Optional<LumaImportCheckpoint> savedCheckpoint = checkpoints.findById("LUMA");
+            URLConnection conexionUrl = URI.create(feedUrl).toURL().openConnection();
+            if (!(conexionUrl instanceof HttpURLConnection http)) {
+                throw new IOException("La URL del calendario de Luma debe usar HTTP o HTTPS");
             }
+            HttpURLConnection conexionActual = http;
+            conexion = conexionActual;
+            conexionActual.setConnectTimeout(10_000);
+            conexionActual.setReadTimeout(20_000);
+            conexionActual.setUseCaches(false);
+            savedCheckpoint.ifPresent(checkpoint -> {
+                if (checkpoint.getEtag() != null && !checkpoint.getEtag().isBlank()) {
+                    conexionActual.setRequestProperty("If-None-Match", checkpoint.getEtag());
+                }
+                if (checkpoint.getLastModified() != null && !checkpoint.getLastModified().isBlank()) {
+                    conexionActual.setRequestProperty("If-Modified-Since", checkpoint.getLastModified());
+                }
+            });
+
+            int responseCode = conexionActual.getResponseCode();
+            if (responseCode == HttpURLConnection.HTTP_NOT_MODIFIED) {
+                log.info("Luma: el calendario no cambió; se omite la importación");
+                return;
+            }
+            if (responseCode >= 400) {
+                throw new IOException("Luma respondió HTTP " + responseCode);
+            }
+
+            byte[] contenido;
+            try (InputStream datos = conexionActual.getInputStream()) {
+                contenido = datos.readAllBytes();
+            }
+            String contentHash = calcularHash(contenido);
+            LumaImportCheckpoint checkpoint = savedCheckpoint.orElseGet(LumaImportCheckpoint::new);
+            if (contentHash.equals(checkpoint.getContentHash())) {
+                if (!Objects.equals(checkpoint.getEtag(), conexionActual.getHeaderField("ETag"))
+                        || !Objects.equals(checkpoint.getLastModified(),
+                                conexionActual.getHeaderField("Last-Modified"))) {
+                    actualizarCheckpoint(checkpoint, conexionActual, contentHash);
+                }
+                log.info("Luma: el calendario no cambió; se omite la importación");
+                return;
+            }
+
+            Calendar calendario = new CalendarBuilder().build(new ByteArrayInputStream(contenido));
+            List<VEvent> eventos = calendario.getComponents(Component.VEVENT);
+            int total = 0;
+            for (VEvent evento : eventos) {
+                if (guardar(evento)) total++;
+            }
+            actualizarCheckpoint(checkpoint, conexionActual, contentHash);
+            log.info("Luma: {} eventos importados o actualizados", total);
         } catch (Exception e) {
             log.error("No se pudo importar desde Luma", e);
+        } finally {
+            if (conexion != null) conexion.disconnect();
+        }
+    }
+
+    private void actualizarCheckpoint(LumaImportCheckpoint checkpoint,
+                                      HttpURLConnection conexion,
+                                      String contentHash) {
+        checkpoint.setSourceKey("LUMA");
+        checkpoint.setEtag(conexion.getHeaderField("ETag"));
+        checkpoint.setLastModified(conexion.getHeaderField("Last-Modified"));
+        checkpoint.setContentHash(contentHash);
+        checkpoints.save(checkpoint);
+    }
+
+    private String calcularHash(byte[] contenido) {
+        try {
+            return HexFormat.of().formatHex(
+                    MessageDigest.getInstance("SHA-256").digest(contenido));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
         }
     }
 
@@ -102,7 +180,7 @@ public class LumaImportService {
         EventDetails details = obtenerDetalles(enlace.group());
         if (details != null) {
             if (!details.description().isBlank()) {
-                event.setDescription(recortar(limpiarDescripcion(details.description()), 2000));
+                event.setDescription(limpiarDescripcion(details.description()));
             }
             if (!details.imageUrl().isBlank()) {
                 event.setImageUrl(details.imageUrl());
@@ -110,10 +188,14 @@ public class LumaImportService {
             if (!details.organizerName().isBlank()) {
                 event.setOrganizer(recortar(details.organizerName()));
             }
-        } else if (existente.isEmpty()) {
-            event.setDescription("Revisa todos los detalles en la página del evento.");
+            event.setOrganizerRegistrationUrl(details.organizerRegistrationUrl().isBlank()
+                    ? null
+                    : details.organizerRegistrationUrl());
         }
 
+        if (event.getDescription() == null || event.getDescription().isBlank()) {
+            event.setDescription("Revisa todos los detalles en la página del evento.");
+        }
         if (event.getOrganizer() == null || event.getOrganizer().isBlank()) {
             event.setOrganizer(recortar(organizerFromCalendar(origen)));
         }
@@ -128,7 +210,16 @@ public class LumaImportService {
         event.setStartsAt(inicio);
         event.setDate(enLima.format(DateTimeFormatter.ofPattern("EEE, d 'de' MMMM", ES)));
         event.setTime(enLima.format(DateTimeFormatter.ofPattern("h:mm a", ES)));
+        String descripcion = event.getDescription();
+        if (descripcion == null || descripcion.length() < 500) {
+            String urlOrganizador = details == null ? "" : details.organizerRegistrationUrl();
+            if (!urlOrganizador.isBlank()) {
+                String detalle = externalDetails.obtenerTexto(urlOrganizador);
+                if (!detalle.isBlank()) event.setSourceDetail(detalle);
+            }
+        }
         repository.save(event);
+        enrichmentQueue.registrar(event);
         return true;
     }
 
@@ -142,10 +233,15 @@ public class LumaImportService {
             try (InputStream pagina = conexion.getInputStream()) {
                 String html = new String(pagina.readAllBytes(), StandardCharsets.UTF_8);
                 EventDetails details = parseEventPage(html);
+                String organizerRegistrationUrl = externalDetails.extraerEnlace(html);
                 if (details == null) {
                     log.warn("Luma no publicó metadatos JSON-LD para el evento {}", url);
+                    return organizerRegistrationUrl.isBlank()
+                            ? null
+                            : new EventDetails("", "", "", "", organizerRegistrationUrl);
                 }
-                return details;
+                return new EventDetails(details.description(), details.imageUrl(),
+                        details.organizerName(), details.location(), organizerRegistrationUrl);
             }
         } catch (IOException e) {
             log.warn("No se pudieron obtener los detalles del evento de Luma {}", url, e);
@@ -163,7 +259,8 @@ public class LumaImportService {
                             limpiarDescripcion(text(event.get("description"))),
                             imageUrl(event.get("image")),
                             organizerName(event.get("organizer")),
-                            eventLocation(event));
+                            eventLocation(event),
+                            "");
                 }
             } catch (JsonProcessingException e) {
                 log.warn("Luma publicó un bloque JSON-LD inválido", e);
@@ -360,6 +457,7 @@ public class LumaImportService {
         return texto.length() > maximo ? texto.substring(0, maximo) : texto;
     }
 
-    record EventDetails(String description, String imageUrl, String organizerName, String location) {
+    record EventDetails(String description, String imageUrl, String organizerName,
+                        String location, String organizerRegistrationUrl) {
     }
 }

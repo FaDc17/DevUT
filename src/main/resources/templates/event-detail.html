@@ -9,7 +9,10 @@
   <body th:attr="data-display-name=${session.displayName ?: 'Usuario'}">
     <!-- NAVBAR -->
     <header th:replace="~{fragments :: navbar('event')}"></header>
-    <main class="section-shell page-main detail-main">
+    <main
+      class="section-shell page-main detail-main"
+      th:style="|--event-accent:${event.accent ?: '#7557ff'}|"
+    >
       <!-- BANNER / INFORMACION PRINCIPAL -->
       <a class="back-link" th:href="@{/events}">← Volver a eventos</a>
       <div class="detail-grid">
@@ -18,6 +21,13 @@
             class="image-placeholder detail-image"
             th:style="'--placeholder-accent:'+${event.accent}"
           >
+            <img
+              class="event-cover-backdrop"
+              th:if="${!#strings.isEmpty(event.imageUrl)}"
+              th:src="${event.imageUrl}"
+              alt=""
+              aria-hidden="true"
+            />
             <img
               class="event-cover"
               th:if="${!#strings.isEmpty(event.imageUrl)}"
@@ -33,23 +43,113 @@
           <h1 th:text="${event.title}"></h1>
           <p
             class="detail-lead"
+            th:unless="${fichaGenerada}"
             th:text="${event.description ?: 'Revisa todos los detalles en la página del evento.'}"
           ></p>
+          <section
+            class="event-editorial"
+            th:if="${fichaGenerada}"
+            aria-label="Ficha editorial del evento"
+          >
+            <header class="editorial-heading">
+              <span class="editorial-kicker">FICHA DEVUT</span>
+              <span
+                class="editorial-type"
+                th:if="${!#strings.isEmpty(fichaTipoEvento)}"
+                th:text="${fichaTipoEvento}"
+              ></span>
+            </header>
+            <article
+              class="editorial-summary"
+              th:if="${!#strings.isEmpty(fichaBlocks['resumen'])}"
+            >
+              <span class="editorial-summary-label">EN RESUMEN</span>
+              <p th:text="${fichaBlocks['resumen']}"></p>
+            </article>
+            <div class="editorial-cards">
+              <article
+                class="editorial-card"
+                th:if="${fichaBlocks['aprenderas'] != null and !#lists.isEmpty(fichaBlocks['aprenderas'])}"
+              >
+                <h3><span aria-hidden="true">✦</span> ¿Qué aprenderás?</h3>
+                <ul>
+                  <li
+                    th:each="item : ${fichaBlocks['aprenderas']}"
+                    th:if="${!#strings.isEmpty(item)}"
+                    th:text="${item}"
+                  ></li>
+                </ul>
+              </article>
+              <article
+                class="editorial-card"
+                th:if="${!#strings.isEmpty(fichaBlocks['dirigidoA'])}"
+              >
+                <h3><span aria-hidden="true">◎</span> Dirigido a</h3>
+                <p th:text="${fichaBlocks['dirigidoA']}"></p>
+              </article>
+              <article
+                class="editorial-card"
+                th:if="${fichaBlocks['tecnologias'] != null and !#lists.isEmpty(fichaBlocks['tecnologias'])}"
+              >
+                <h3><span aria-hidden="true">⌘</span> Tecnologías</h3>
+                <div class="editorial-tags">
+                  <span
+                    class="editorial-tag"
+                    th:each="technology : ${fichaBlocks['tecnologias']}"
+                    th:if="${!#strings.isEmpty(technology)}"
+                    th:text="${technology}"
+                  ></span>
+                </div>
+              </article>
+              <article
+                class="editorial-card"
+                th:if="${fichaBlocks['requisitos'] != null and !#lists.isEmpty(fichaBlocks['requisitos'])}"
+              >
+                <h3><span aria-hidden="true">✓</span> Requisitos</h3>
+                <ul>
+                  <li
+                    th:each="item : ${fichaBlocks['requisitos']}"
+                    th:if="${!#strings.isEmpty(item)}"
+                    th:text="${item}"
+                  ></li>
+                </ul>
+              </article>
+              <article
+                class="editorial-card"
+                th:if="${fichaBlocks['veSi'] != null and !#lists.isEmpty(fichaBlocks['veSi'])}"
+              >
+                <h3><span aria-hidden="true">↗</span> Este evento es para ti si...</h3>
+                <ul>
+                  <li
+                    th:each="item : ${fichaBlocks['veSi']}"
+                    th:if="${!#strings.isEmpty(item)}"
+                    th:text="${item}"
+                  ></li>
+                </ul>
+              </article>
+              <article
+                class="editorial-card editorial-reason"
+                th:if="${!#strings.isEmpty(fichaBlocks['porQueParticipar'])}"
+              >
+                <h3><span aria-hidden="true">♥</span> ¿Por qué participar?</h3>
+                <p th:text="${fichaBlocks['porQueParticipar']}"></p>
+              </article>
+            </div>
+          </section>
           <div class="info-grid">
-            <div class="info-item">
+            <div class="info-item" th:if="${!#strings.isEmpty(event.date)}">
               <span>◷</span>
               <div>
                 <small>FECHA</small
-                ><strong th:text="'Jueves, '+${event.date}"
-                  >Jueves, 24 de abril</strong
+                ><strong th:text="${event.date}"></strong
                 >
               </div>
             </div>
-            <div class="info-item">
+            <div class="info-item" th:if="${!#strings.isEmpty(event.time)}">
               <span>◷</span>
               <div>
                 <small>HORA</small
-                ><strong th:text="${event.time} + ' – 9:30 p. m.'"></strong>
+                ><strong th:text="${event.time}"></strong>
               </div>
             </div>
             <div class="info-item">
@@ -86,7 +186,21 @@
                   type="button" th:attr="data-event-id=${event.id},data-saved=${eventSaved}">
             <span th:text="${eventSaved ? 'Quitar de mis eventos' : 'Guardar en mis eventos →'}">Guardar en mis eventos →</span>
           </button>
-          <button class="btn btn-secondary btn-wide register-event-button" type="button">
+          <a
+            class="btn btn-secondary btn-wide register-event-button"
+            th:if="${!#strings.isEmpty(registrationUrl)}"
+            th:href="${registrationUrl}"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Registrarme
+          </a>
+          <button
+            class="btn btn-secondary btn-wide register-event-button"
+            th:unless="${!#strings.isEmpty(registrationUrl)}"
+            type="button"
+            disabled
+          >
             Registrarme
           </button>
           <div class="action-divider"></div>
@@ -166,7 +280,19 @@
     <div class="mobile-action">
       <button class="btn btn-primary" id="mobileSaveEventButton" data-save-event type="button"
               th:attr="data-event-id=${event.id},data-saved=${eventSaved}">Guardar evento</button
-      ><button class="btn btn-whatsapp">◉ WhatsApp</button>
+      ><a
+        class="btn btn-secondary mobile-register-button"
+        th:if="${!#strings.isEmpty(registrationUrl)}"
+        th:href="${registrationUrl}"
+        target="_blank"
+        rel="noopener noreferrer"
+      >Registrarme</a
+      ><button
+        class="btn btn-secondary mobile-register-button"
+        th:unless="${!#strings.isEmpty(registrationUrl)}"
+        type="button"
+        disabled
+      >Registrarme</button>
     </div>
     <!-- FOOTER -->
     <footer th:replace="~{fragments :: footer}"></footer>

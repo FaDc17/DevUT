@@ -27,14 +27,18 @@ public class Event {
     private String place;
     @Column(name = "organizador", length = 255)
     private String organizer;
-    @Column(name = "descripcion", length = 2000)
+    @Column(name = "descripcion", columnDefinition = "TEXT")
     private String description;
+    @Column(name = "detalle_fuente", columnDefinition = "TEXT")
+    private String sourceDetail;
     @Column(name = "acento")
     private String accent;
     @Column(name = "url_imagen")
     private String imageUrl;
     @Column(name = "url_registro", length = 500)
     private String registrationUrl;
+    @Column(name = "url_registro_organizador", columnDefinition = "TEXT")
+    private String organizerRegistrationUrl;
     @Column(name = "fuente", length = 20)
     private String source;
     @Column(name = "id_externo")
@@ -95,6 +99,14 @@ public class Event {
         this.description = description; 
     }
 
+    public String getSourceDetail() {
+        return sourceDetail;
+    }
+
+    public void setSourceDetail(String sourceDetail) {
+        this.sourceDetail = sourceDetail;
+    }
+
     public String getAccent() { 
         return accent; 
     }
@@ -117,6 +129,14 @@ public class Event {
 
     public void setRegistrationUrl(String registrationUrl) {
         this.registrationUrl = registrationUrl;
+    }
+
+    public String getOrganizerRegistrationUrl() {
+        return organizerRegistrationUrl;
+    }
+
+    public void setOrganizerRegistrationUrl(String organizerRegistrationUrl) {
+        this.organizerRegistrationUrl = organizerRegistrationUrl;
     }
 
     public String getSource() {
